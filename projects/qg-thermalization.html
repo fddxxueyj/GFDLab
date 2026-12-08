@@ -1,0 +1,373 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>QG Thermalization | Python-GFDLab</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #f8fafc;
+            color: #253445;
+            line-height: 1.8;
+        }
+
+        header {
+            background-color: #17324d;
+            color: white;
+            padding: 45px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 32px;
+            margin: 0;
+        }
+
+        main {
+            max-width: 850px;
+            margin: 50px auto;
+            padding: 0 25px;
+        }
+
+        h2 {
+            color: #17324d;
+            border-bottom: 2px solid #e4eaf0;
+            padding-bottom: 8px;
+        }
+
+        a {
+            color: #176b99;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        footer {
+            text-align: center;
+            color: #718096;
+            padding: 25px;
+            font-size: 14px;
+        }
+    *{box-sizing:border-box}main{box-sizing:content-box}header p{margin:5px 0 0;color:#cfdfec;letter-spacing:1px}h2{margin:30px 0 14px}h3{margin:0 0 6px;font-size:16px;color:#17324d}p{margin:10px 0}button,input,select{font:inherit;font-size:14px;border-radius:5px;border:1px solid #c3d2df;padding:6px 11px;color:#17324d;background:white}button{cursor:pointer;font-weight:bold}button:hover:enabled{border-color:#176b99;background:#edf6fc}button.primary{background:#176b99;color:white;border-color:#176b99}button.primary:hover:enabled{background:#11547a}button:disabled{opacity:.45;cursor:not-allowed}input{width:110px}label{display:flex;flex-direction:column;font-size:13px;font-weight:bold}fieldset{border:0;padding:0;margin:0;min-width:0}.row{display:flex;flex-wrap:wrap;align-items:end;gap:11px;margin:12px 0}.card{background:white;border:1px solid #dce5ed;border-radius:7px;padding:17px;min-width:0}canvas{display:block;width:100%}#edit{height:188px;cursor:crosshair;touch-action:none}small,.muted,summary{font-size:14px;color:#50677c}.stats{display:grid;grid-template-columns:repeat(4,1fr);background:#eaf1f7;padding:10px 15px;gap:10px;margin-top:14px;border-radius:5px}.stats span{font-size:12px;color:#50677c}.stats b{display:block;font-size:17px;font-variant-numeric:tabular-nums;color:#17324d}.views{display:grid;grid-template-columns: 36fr 64fr;gap:15px}.views .card{padding:13px}#field{aspect-ratio:1}#chart{height:275px}.bar{height:8px;background:linear-gradient(90deg,#18499c,#fafafa,#b62236);margin-top:12px}.legend,.scale{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#42576b}.scale{justify-content:space-between}.legend span:before{content:'';display:inline-block;width:17px;margin:0 5px 3px 0;border-top:3px solid var(--c)}.legend span:last-child:before{border-top-style:dashed}progress{width:100%;height:10px;accent-color:#176b99}#msg{color:#135d83;font-size:14px}#clock{margin-left:auto;font-weight:bold;font-variant-numeric:tabular-nums}summary{cursor:pointer;color:#176b99}details{margin-top:18px}code{overflow-wrap:anywhere}#bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:5px}#bins input{width:100%}#error{color:#a22}input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid #176b99;outline-offset:2px}
+@media(max-width:710px){.views{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}main{margin:25px auto;padding:0 14px}header{padding:25px 14px}header h1{font-size:26px}.card{padding:11px}#clock{width:100%}#field,.bar,.scale{max-width:360px;margin-left:auto;margin-right:auto}}
+</style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Quasigeostrophic Thermalization</h1>
+        <p>Python-GFDLab</p>
+    </header>
+
+    <main>
+
+        <!-- Back to homepage -->
+
+        <p>
+            <a href="../index.html">
+                ← Back to home
+            </a>
+        </p>
+
+<section><h2>Introduction</h2>
+<p>How does turbulence redistribute energy across scales? Draw an initial vorticity spectrum, compare two equilibrium predictions, then follow a single inviscid flow to <i>t</i> = 300.</p></section>
+<section><h2>Initial Spectrum</h2>
+<fieldset id="controls">
+<div class="row"><label>Truncation<select id="cut"><option value="10">K = 10 · fast</option><option value="20">K = 20 · full</option></select></label>
+<label>Initial shape<select id="preset"><option value="band">Low band</option><option value="split">Two bands</option><option value="stage">Stage I · A</option><option value="custom">Custom</option></select></label>
+<label>Random seed<input id="seed" type="number" min="0" max="4294967295" step="1" value="42"></label>
+<label>MC samples<select id="ns"><option>10000</option><option selected>50000</option><option>200000</option></select></label>
+<button id="clear">Clear</button></div>
+<div class="card"><h3>Enstrophy by shell</h3><small>Drag the bars to set shell totals. Draw down to zero to remove a shell.</small>
+<canvas id="edit" aria-label="Editable enstrophy spectrum"></canvas>
+<details><summary>Enter exact shell totals</summary><div id="bins"></div></details></div>
+</fieldset>
+<div class="stats"><span>Energy E₀<b id="E">—</b></span><span>Enstrophy Z₀<b id="Z">—</b></span><span>Weight λ<b id="lam">—</b></span><span>Independent modes<b id="M">—</b></span></div>
+<div class="row"><button class="primary" id="prepare">Compute equilibria</button><button id="reset">Reset</button></div>
+<div id="msg" role="status"></div><div id="error" role="alert"></div><progress id="mcprog" max="1" value="0"></progress>
+</section>
+<section><h2>Numerical Simulation</h2>
+<div class="row"><button class="primary" id="start" disabled>Start simulation</button><button id="pause" disabled>Pause</button><button id="stop" disabled>Rewind</button><span id="clock">t = 0.00 / 300</span></div>
+<progress id="prog" max="300" value="0"></progress>
+<div class="views"><div class="card"><h3>Streamfunction ψ(x, y)</h3><canvas id="field" aria-label="Streamfunction on the periodic square"></canvas><div class="bar"></div><div class="scale"><span id="neg">−</span><span>0</span><span id="pos">+</span></div><small>Periodic square [0, 2π)²</small></div>
+<div class="card"><h3>Mean pseudoenergy per mode</h3><div class="legend"><span style="--c:#19669e" id="lab">DNS</span><span style="--c:#d45426">Microcanonical</span><span style="--c:#008371">Canonical</span></div>
+<canvas id="chart" aria-label="Pseudoenergy spectra versus wavenumber"></canvas>
+<div class="row"><label>DNS display<select id="view"><option value="now">Instantaneous</option><option value="avg">Mean since t = 200</option></select></label><label>Scale<select id="scale"><option value="auto">All values</option><option value="zoom">Equilibrium detail</option></select></label></div><small id="note"></small></div></div>
+<p class="muted" id="drift">Relative invariant drift will appear here.</p>
+<button id="download" disabled>Export spectra · CSV</button>
+</section>
+<section><h2>Model &amp; Methods</h2>
+<p>∂<sub>t</sub>ζ + P<sub>K</sub>J(ψ, ζ) = 0, &nbsp; ζ = ∇²ψ. The circular Fourier truncation retains 0 &lt; |k| ≤ K, including zonal modes. β = 0, with no forcing, drag or topography.</p>
+<details><summary>Initial conditions and conserved quantities</summary><p>Each bar sets Σ s<sub>k</sub> in a shell indexed by the nearest integer to |k|. A seeded random draw splits it among conjugate pairs using exponential weights and uniform phases. Stage I A restricts the bands to [3,4] and [5,6] at K = 20 and matches E₀ = 0.75 and Z₀ = 15.076689. Editing the bars returns to ordinary shells.</p><p>For one representative per pair, s<sub>k</sub> = |ζ̂<sub>k</sub>|², E = Σ s<sub>k</sub>/|k|² and Z = Σ s<sub>k</sub>. A single exact radius produces a stationary field.</p></details>
+<details><summary>Equilibria and spectral averages</summary><p>Gibbs means are 1/(α + μ/|k|²), fitted to E₀ and Z₀. We plot M times the mean of w<sub>k</sub> = (1 + λ/|k|²)s<sub>k</sub>/(Z + λE) over equal radii. λ = μ/α when α &gt; 0, otherwise λ = 0. The canonical level equals 1 for the first choice.</p><p>At fixed E and Z the microcanonical intensities are uniform on the nonnegative constraint slice. The sampler uses direct rejection when efficient and otherwise uses constrained three-mode Gibbs updates. The latter draws are correlated. Monte Carlo estimates fluctuate. The DNS curve represents one trajectory, so agreement with either ensemble mean is not guaranteed.</p></details>
+<details><summary>Numerical integration</summary><p>Dealiased pseudospectral products on an N × N grid with N &gt; 3K, fourth-order Runge–Kutta, adaptive CFL limit and double precision. The field uses a symmetric color range. The late mean samples every 0.1 over 200 &lt; t ≤ 300. The equilibrium detail view clips points outside the displayed range.</p></details>
+</section></main><footer>© 2026 Python-GFDLab</footer>
+
+<script id="engine" type="text/plain">
+'use strict';
+const F=n=>new Float64Array(n),pi=Math.PI;
+function random(seed){return ()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)+.5}}
+function rng(s){let r=random(s);return ()=>r()/4294967296}
+function modes(K){
+ let list=[];for(let x=0;x<=K;x++)for(let y=-K;y<=K;y++){
+ let d=x*x+y*y;if((x||y>0)&&d<=K*K)list.push([x,y,d])}return list
+}
+function initial(o){
+ const L=modes(o.K),M=L.length,r=rng(o.seed),s=F(M),b=F(o.K+1),z=F(2*M),a=L.map(m=>1/m[2]);
+ let A=0,B=0;
+ for(let j=0;j<M;j++){let k=Math.sqrt(L[j][2]),i=Math.round(k),v=-Math.log(r());
+ if(o.stage){i=k>=3&&k<=4?1:k>=5&&k<=6?2:0;if(!i)v=0}
+ s[j]=v;b[i]+=v;if(i===1)A+=v*a[j];if(i===2)B+=v*a[j]}
+ let frac=(.75/15.076689-B/b[2])/(A/b[1]-B/b[2]),bars=F(o.K),E=0,Z=0;
+ for(let j=0;j<M;j++){let k=Math.sqrt(L[j][2]),i=Math.round(k);
+ if(o.stage){let p=k<=4?1:2;s[j]*=15.076689*(p===1?frac:1-frac)/b[p]}
+ else s[j]*=o.bars[i-1]/b[i];
+ bars[i-1]+=s[j];E+=a[j]*s[j];Z+=s[j];let theta=2*pi*r(),amp=Math.sqrt(s[j]);z[2*j]=amp*Math.cos(theta);z[2*j+1]=amp*Math.sin(theta)}
+ return {L,M,a,z,s,E,Z,bars}
+}
+function canonical(a,E,Z){
+ let lo=Math.min(...a),hi=1,target=E/Z;
+ if(!(target>lo+1e-12&&target<hi-1e-12))throw Error('Add another radius away from the spectral boundary.');
+ let l=0,r=1,u=a.map(x=>(x-lo)/(hi-lo)),rates;
+ for(let it=0;it<70;it++){
+ let t=(l+r)/2;rates=u.map(x=>t*x+(1-t)*(1-x));let sum=0;
+ for(let j=0;j<a.length;j++)sum+=(a[j]-target)/rates[j];
+ if(sum>0)l=t;else r=t}
+ let t=(l+r)/2,alpha=(1-t-t*lo)/(1-lo),mu=(2*t-1)/(1-lo);
+ let lam=alpha>1e-10?mu/alpha:0, h=a.map(x=>1+lam*x);
+ let g=rates.map((v,i)=>h[i]/v),sum=g.reduce((p,q)=>p+q,0);
+ return {lam,h,can:g.map(x=>x/sum)}
+}
+function sample(a,E,Z,count,seed){
+ const M=a.length,r=rng(seed^0x43f1589),idx=[],low=[],high=[],s=F(M),avg=F(M);
+ let min=Math.min(...a);
+ a.forEach((x,j)=>{if(x===1)high.push(j);else idx.push(j);if(x===min)low.push(j)});
+ let scale=idx.map(i=>(Z-E)/(1-a[i])),bound=Z-Math.min(...scale),accepted=0,tries=0;
+ function progress(n){if(n%1000===0)postMessage({type:'mc',p:n/count})}
+ while(accepted<count && (tries<2000||accepted/tries>.02)){
+ tries++;let sum=0,R=Z;
+ for(let j of idx){s[j]=-Math.log(r());sum+=s[j]}
+ for(let i=0;i<idx.length;i++){let j=idx[i];s[j]*=scale[i]/sum;R-=s[j]}
+ if(R<=r()*bound)continue;
+ for(let j of idx)avg[j]+=s[j];for(let j of high)avg[j]+=R/2;accepted++;progress(accepted)
+ }
+ let method='Independent rejection';
+ if(accepted<count){
+ // A random scan of uniform chords on triples with two distinct anchor radii.
+ method='Constrained Gibbs';avg.fill(0);s.fill(0);
+ let H=(E-min*Z)/(1-min);for(let j of high)s[j]=H/high.length;for(let j of low)s[j]=(Z-H)/low.length;
+ const sweep=Math.max(32,Math.ceil(M/4)),burn=100*M;
+ for(let i=-burn;i<count*sweep;i++){
+ let j=Math.floor(r()*M),p=high[Math.floor(r()*high.length)],q=low[Math.floor(r()*low.length)];
+ if(j!==p&&j!==q){
+ let w=(a[j]-min)/(1-min),v=1-w;
+ let delta=r()*(s[j]+Math.min(w?s[p]/w:Infinity,v?s[q]/v:Infinity))-s[j];
+ s[j]+=delta;s[p]=Math.max(0,s[p]-w*delta);s[q]=Math.max(0,s[q]-v*delta)}
+ if(i>=0&&i%sweep===0){for(let j=0;j<M;j++)avg[j]+=s[j];progress(i/sweep)}
+ }}
+ return {mean:avg.map(x=>x/count),method}
+}
+function solver(o,I,ref){
+ const {L,M,a,E,Z}=I,N=o.K===10?32:64,D=N*N,z=I.z.slice(),P=Z+ref.lam*E;
+ const rev=new Int32Array(N),cs=F(N),sn=F(N),grid=F(2*D),grad=F(2*D);
+ for(let i=0;i<N;i++){rev[i]=(rev[i>>1]>>1)|((i&1)*N/2);cs[i]=Math.cos(2*pi*i/N);sn[i]=Math.sin(2*pi*i/N)}
+ function fft(g,inv){
+ for(let pass=0;pass<2;pass++){
+ let stride=pass?2*N:2;
+ for(let line=0;line<N;line++){
+ let base=pass?2*line:2*line*N;
+ for(let i=0;i<N;i++)if(rev[i]>i){let x=base+i*stride,y=base+rev[i]*stride,u=g[x],v=g[x+1];g[x]=g[y];g[x+1]=g[y+1];g[y]=u;g[y+1]=v}
+ for(let len=2;len<=N;len*=2){
+ let half=len/2,step=N/len;
+ for(let i=0;i<N;i+=len)for(let j=0;j<half;j++){
+ let x=base+(i+j)*stride,y=x+half*stride,c=cs[j*step],s=sn[j*step]*inv;
+ let u=c*g[y]-s*g[y+1],v=c*g[y+1]+s*g[y];g[y]=g[x]-u;g[y+1]=g[x+1]-v;g[x]+=u;g[x+1]+=v
+ }}}}}
+ let pos=[],neg=[],kx=F(M),ky=F(M);
+ L.forEach(([x,y],j)=>{pos.push(2*((y+N)%N*N+x));neg.push(2*((N-y)%N*N+(N-x)%N));kx[j]=x;ky[j]=y});
+ function rhs(z,out){
+ grid.fill(0);grad.fill(0);
+ for(let j=0;j<M;j++){
+ let i=pos[j],l=neg[j],x=kx[j],y=ky[j],u=-z[2*j+1],v=z[2*j],f=a[j];
+ // Pack u+i v and zeta_x+i zeta_y, with both conjugate modes.
+ grid[i]=f*(y*u+x*v);grid[i+1]=f*(y*v-x*u);
+ grid[l]=f*(y*u-x*v);grid[l+1]=f*(-y*v-x*u);
+ grad[i]=x*u-y*v;grad[i+1]=x*v+y*u;grad[l]=x*u+y*v;grad[l+1]=-x*v+y*u
+ }
+ fft(grid,1);fft(grad,1);let speed=0;
+ for(let i=0;i<2*D;i+=2){let x=grid[i],y=grid[i+1];speed=Math.max(speed,Math.abs(x)+Math.abs(y));grid[i]=-x*grad[i]-y*grad[i+1];grid[i+1]=0}
+ fft(grid,-1);
+ for(let j=0;j<M;j++){let p=pos[j];out[2*j]=grid[p]/D;out[2*j+1]=grid[p+1]/D}
+ return speed}
+ let k=F(2*M),temp=F(2*M),sum=F(2*M),avg=F(M),time=0,n=0,tick=0,peak=0;
+ function spectrum(){
+ let e=0,b=0,w=F(M);for(let j=0;j<M;j++){let s=z[2*j]**2+z[2*j+1]**2;e+=s*a[j];b+=s;w[j]=s*ref.h[j]}
+ let p=b+ref.lam*e;for(let j=0;j<M;j++)w[j]/=p;
+ let de=e/E-1,dz=b/Z-1;peak=Math.max(peak,Math.abs(de),Math.abs(dz));
+ if(!(peak<.001))throw Error('Invariant drift exceeded 0.1%. Reduce the initial amplitude and recompute.');
+ return {w,de,dz}}
+ function step(){
+ let speed=rhs(z,k),dt=Math.min(.004*20/o.K,.084/(o.K*speed),(tick+1)/10-time);
+ for(let i=0;i<z.length;i++){sum[i]=k[i];temp[i]=z[i]+dt*.5*k[i]}
+ for(let stage=1;stage<3;stage++){rhs(temp,k);let c=stage===1?.5:1;for(let i=0;i<z.length;i++){sum[i]+=2*k[i];temp[i]=z[i]+dt*c*k[i]}}
+ rhs(temp,k);for(let i=0;i<z.length;i++)z[i]+=dt*(sum[i]+k[i])/6;
+ time+=dt;
+ if(time>=(tick+1)/10-1e-11){time=++tick/10;let {w}=spectrum();if(tick>2000){n++;for(let j=0;j<M;j++)avg[j]+=(w[j]-avg[j])/n}}
+ }
+ function frame(){
+ grid.fill(0);for(let j=0;j<M;j++){let p=pos[j],q=neg[j];grid[p]=grid[q]=-z[2*j]*a[j];grid[p+1]=-z[2*j+1]*a[j];grid[q+1]=-grid[p+1]}
+ fft(grid,1);let field=F(D);for(let i=0;i<D;i++)field[i]=grid[i*2];
+ postMessage({type:'frame',time,N,field,avg:n?avg:null,...spectrum(),peak})}
+ return {step,frame,done:()=>tick>=3000}
+}
+let sim,playing=false,config,init,ref;
+function loop(){
+ if(!playing)return;
+ try{let start=performance.now();do{sim.step()}while(!sim.done()&&performance.now()-start<43);
+ sim.frame();if(sim.done()){playing=false;postMessage({type:'done'})}else setTimeout(loop,0)
+ }catch(e){fail(e)}}
+function fail(e){playing=false;postMessage({type:'error',msg:e.message})}
+onmessage=({data:o})=>{try{
+ if(o.cmd==='prepare'){
+ config=o;init=initial(o);ref=canonical(init.a,init.E,init.Z);
+ let res=sample(init.a,init.E,init.Z,o.ns,o.seed),mc=res.mean.map((s,i)=>s*ref.h[i]/(init.Z+ref.lam*init.E));
+ sim=solver(o,init,ref);sim.frame();postMessage({type:'ready',mc,can:ref.can,lam:ref.lam,method:res.method})}
+ if(o.cmd==='start'&&!playing){playing=true;loop()}
+ if(o.cmd==='pause')playing=false;
+ if(o.cmd==='rewind'){playing=false;sim=solver(config,init,ref);sim.frame()}
+ }catch(e){fail(e)}}
+
+</script>
+<script>
+'use strict';
+const F=n=>new Float64Array(n),pi=Math.PI;
+function random(seed){return ()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)+.5}}
+function rng(s){let r=random(s);return ()=>r()/4294967296}
+function modes(K){
+ let list=[];for(let x=0;x<=K;x++)for(let y=-K;y<=K;y++){
+ let d=x*x+y*y;if((x||y>0)&&d<=K*K)list.push([x,y,d])}return list
+}
+function initial(o){
+ const L=modes(o.K),M=L.length,r=rng(o.seed),s=F(M),b=F(o.K+1),z=F(2*M),a=L.map(m=>1/m[2]);
+ let A=0,B=0;
+ for(let j=0;j<M;j++){let k=Math.sqrt(L[j][2]),i=Math.round(k),v=-Math.log(r());
+ if(o.stage){i=k>=3&&k<=4?1:k>=5&&k<=6?2:0;if(!i)v=0}
+ s[j]=v;b[i]+=v;if(i===1)A+=v*a[j];if(i===2)B+=v*a[j]}
+ let frac=(.75/15.076689-B/b[2])/(A/b[1]-B/b[2]),bars=F(o.K),E=0,Z=0;
+ for(let j=0;j<M;j++){let k=Math.sqrt(L[j][2]),i=Math.round(k);
+ if(o.stage){let p=k<=4?1:2;s[j]*=15.076689*(p===1?frac:1-frac)/b[p]}
+ else s[j]*=o.bars[i-1]/b[i];
+ bars[i-1]+=s[j];E+=a[j]*s[j];Z+=s[j];let theta=2*pi*r(),amp=Math.sqrt(s[j]);z[2*j]=amp*Math.cos(theta);z[2*j+1]=amp*Math.sin(theta)}
+ return {L,M,a,z,s,E,Z,bars}
+}
+const $=s=>document.getElementById(s),engine=URL.createObjectURL(new Blob([$('engine').textContent],{type:'text/javascript'}));
+let worker,bars,I,state,frame,mc,can,drag=false,cap,options,radii,groups,phase,lambdaValue;
+function status(p,text){
+ phase=p;$('start').disabled=!['ready','paused'].includes(p);$('start').textContent=p==='paused'?'Resume':'Start simulation';
+ $('pause').disabled=p!=='running';$('stop').disabled=!['running','paused','done'].includes(p);
+ $('prepare').disabled=['running','pending','paused'].includes(p)||!I?.Z;
+ $('controls').disabled=['running','paused'].includes(p);$('download').disabled=!mc;
+ $('msg').textContent=text
+}
+function canvas(id){
+ let el=$(id),w=el.clientWidth,h=el.clientHeight,r=window.devicePixelRatio||1;
+ el.width=w*r;el.height=h*r;let c=el.getContext('2d');c.scale(r,r);c.font='12px Arial';c.fillStyle='#476073';return {w,h,c}
+}
+function editor(){
+ let {w,h,c}=canvas('edit'),step=(w-50)/bars.length;
+ c.textAlign='right';for(let i=0;i<=4;i++){let y=h-27-i*(h-40)/4;c.fillText(+(i*cap/4).toFixed(2),36,y+4);c.fillStyle='#e6edf2';c.fillRect(41,y,w-49,1);c.fillStyle='#476073'}
+ bars.forEach((v,j)=>{let x=42+step*j,y=(h-40)*v/cap;c.fillStyle='#24769f';c.fillRect(x+step*.12,h-27-y,step*.76,y);c.fillStyle='#476073';c.textAlign='center';if(step>19||j%2===1)c.fillText(j+1,x+step/2,h-8)})
+}
+function bins(){
+ $('bins').replaceChildren();bars.forEach((b,i)=>{let l=document.createElement('label'),v=document.createElement('input');l.textContent='k = '+(i+1);v.type='number';v.min=0;v.max=100;v.step='any';v.value=+b.toFixed(6);
+ v.oninput=()=>{bars[i]=Math.min(100,Math.max(0,+v.value||0));$('preset').value='custom';cap=Math.max(1,Math.ceil(Math.max(...bars)*1.1));refresh()};v.onchange=()=>v.value=bars[i];l.append(v);$('bins').append(l)})
+}
+function refresh(){
+ worker?.terminate();worker=null;frame=mc=can=null;
+ options={K:+$('cut').value,seed:+$('seed').value,bars,stage:$('preset').value==='stage',ns:+$('ns').value};
+ I=initial(options);if(options.stage)bars=Array.from(I.bars);
+ radii=[...new Set(I.L.map(x=>x[2]))].sort((x,y)=>x-y);groups=radii.map(d=>I.L.flatMap((m,i)=>m[2]===d?[i]:[]));
+ $('E').textContent=I.E.toFixed(6);$('Z').textContent=I.Z.toFixed(6);$('M').textContent=I.M;$('lam').textContent='—';$('error').textContent='';
+ $('mcprog').value=0;$('prog').value=0;$('clock').textContent='t = 0.00 / 300';$('drift').textContent='Relative invariant drift will appear here.';
+ status('edit',I.Z?'Compute both equilibrium spectra to unlock the simulation.':'Add enstrophy to at least two shells.');
+ if(I.Z>0&&I.s.filter(x=>x>0).length===2&&I.s.every((v,j)=>!v||I.a[j]===1)){$('prepare').disabled=true;$('error').textContent='Add another shell to allow spectral transfer.'}
+ if(!$('seed').value||!$('seed').validity.valid){$('prepare').disabled=true;$('error').textContent='Enter an integer seed from 0 to 4294967295.'}
+ editor();field();chart()
+}
+function preset(){
+ let key=$('preset').value;if(key==='stage')$('cut').value='20';
+ let K=+$('cut').value;
+ if(key!=='custom')bars=Array.from({length:K},(_,j)=>key==='split'?(j===1?2:j===K-2?9:0):([0,2,5,3][j]||0));
+ cap=10;refresh();cap=Math.max(10,Math.ceil(Math.max(...bars)*1.1));editor();bins()
+}
+$('preset').onchange=preset;$('cut').onchange=()=>{$('preset').value='band';preset()};
+$('seed').oninput=()=>{refresh();bins()};$('ns').onchange=refresh;
+$('clear').onclick=()=>{bars.fill(0);$('preset').value='custom';refresh();bins()};
+$('reset').onclick=()=>{$('seed').value=42;$('cut').value=10;$('preset').value='band';$('ns').value=50000;$('view').value='now';$('scale').value='auto';preset()};
+function paint(e){
+ if(!drag||$('controls').disabled)return;
+ let r=$('edit').getBoundingClientRect(),j=Math.floor((e.clientX-r.left-42)/(r.width-50)*bars.length);
+ if(j<0||j>=bars.length)return;
+ $('preset').value='custom';bars[j]=Math.max(0,Math.min(cap,Math.round((r.bottom-27-e.clientY)/(r.height-40)*cap*20)/20));refresh();bins()
+}
+$('edit').onpointerdown=e=>{if(!$('controls').disabled){drag=true;$('edit').setPointerCapture(e.pointerId);paint(e)}};
+$('edit').onpointermove=paint;$('edit').onlostpointercapture=()=>drag=false;
+function field(){
+ let {w,h,c}=canvas('field');if(!frame){c.fillStyle='#eef3f8';c.fillRect(0,0,w,h);c.fillStyle='#4c6578';c.textAlign='center';c.fillText('Awaiting initial field',w/2,h/2);$('neg').textContent='−';$('pos').textContent='+';return}
+ let {field:v,N}=frame,lim=Math.max(...v.map(Math.abs))||1;
+ let temp=document.createElement('canvas');temp.width=temp.height=N;let t=temp.getContext('2d'),img=t.createImageData(N,N);
+ for(let i=0;i<N*N;i++){let q=v[i]/lim,x=Math.abs(q),rgb=q<0?[24,73,156]:[182,34,54];for(let j=0;j<3;j++)img.data[i*4+j]=250+(rgb[j]-250)*x;img.data[i*4+3]=255}
+ t.putImageData(img,0,0);c.translate(0,h);c.scale(1,-1);c.imageSmoothingQuality='high';c.drawImage(temp,0,0,w,h);
+ $('neg').textContent='−'+lim.toFixed(3);$('pos').textContent='+'+lim.toFixed(3)
+}
+function pool(v){return groups.map(g=>I.M*g.reduce((s,j)=>s+v[j],0)/g.length)}
+function chart(){
+ let {w,h,c}=canvas('chart'),late=$('view').value==='avg',zoom=$('scale').value==='zoom';
+ let y=frame?(late?frame.avg:frame.w):null;
+ let series=[y&&pool(y),mc&&pool(mc),can&&pool(can)];
+ let data=series.filter(Boolean).flat(),max=Math.max(1,...data),top=zoom?1.15:max*1.09,bot=zoom?.85:0;
+ let X=d=>46+(w-62)*(Math.sqrt(d)-1)/(options.K-1),Y=v=>h-37-(h-57)*(v-bot)/(top-bot);
+ c.textAlign='right';for(let i=0;i<=5;i++){let v=bot+(top-bot)*i/5;c.fillText(+v.toPrecision(3),39,Y(v)+4);c.fillStyle='#e5ebf1';c.fillRect(45,Y(v),w-59,1);c.fillStyle='#476073'}
+ c.textAlign='center';for(let k=1;k<=options.K;k++)if(k===1||k%(options.K/5)===0)c.fillText(k,X(k*k),h-19);
+ c.fillText('Wavenumber |k|',w/2,h-2);c.fillText('M × w',28,12);
+ c.save();c.beginPath();c.rect(42,18,w-51,h-53);c.clip();
+ for(let i of [0,1,2]){let v=series[i];if(!v)continue;c.strokeStyle=c.fillStyle=['#19669e','#d45426','#008371'][i];c.lineWidth=i?2:1.2;c.setLineDash(i===2?[6,3]:[]);c.beginPath();v.forEach((q,j)=>c.lineTo(X(radii[j]),Y(q)));c.stroke();if(i===0) v.forEach((q,j)=>{c.beginPath();c.arc(X(radii[j]),Y(q),2,0,2*pi);c.fill()})}
+ c.restore();$('lab').textContent=late?'DNS mean':'DNS';
+ $('note').textContent=!mc?'Equilibrium curves appear after sampling.':late&&!y?'The late mean starts after t = 200.':zoom?'Fixed range 0.85–1.15. Values outside are clipped.':'Equal-radius averages. The Gibbs level is 1 when λ = μ/α.'
+}
+$('view').onchange=$('scale').onchange=chart;
+function fail(m){worker?.terminate();$('error').textContent=m;status('edit','Adjust the input or recompute.')}
+$('prepare').onclick=()=>{
+ refresh();status('pending','Solving the Gibbs constraints and sampling the microcanonical ensemble…');
+ worker=new Worker(engine);worker.onerror=e=>fail(e.message);
+ worker.onmessage=({data:d})=>{
+ if(d.type==='error')return fail(d.msg);
+ if(d.type==='mc')$('mcprog').value=d.p;
+ if(d.type==='ready'){mc=d.mc;can=d.can;lambdaValue=d.lam;$('lam').textContent=d.lam.toFixed(6);$('mcprog').value=1;status('ready',d.method+' · '+options.ns.toLocaleString()+' samples. Ready to start.');chart()}
+ if(d.type==='frame'){frame=d;$('clock').textContent='t = '+d.time.toFixed(2)+' / 300';$('prog').value=d.time;
+ $('drift').textContent='ΔE/E₀ = '+d.de.toExponential(2)+'   ·   ΔZ/Z₀ = '+d.dz.toExponential(2)+'   ·   Max. drift = '+d.peak.toExponential(2);field();chart()}
+ if(d.type==='done'){$('view').value='avg';status('done','Completed. Showing the time mean over 200 < t ≤ 300.');chart()}
+ };worker.postMessage({...options,cmd:'prepare'})
+};
+$('start').onclick=()=>{status('running','Integrating the vorticity equation…');worker.postMessage({cmd:'start'})};
+$('pause').onclick=()=>{status('paused','Paused. Resume or rewind to the initial field.');worker.postMessage({cmd:'pause'})};
+$('stop').onclick=()=>{$('view').value='now';status('ready','Rewound to t = 0.');worker.postMessage({cmd:'rewind'})};
+$('download').onclick=()=>{
+ let rows=['kx,ky,d,initial_s,instant_w,late_mean_w,microcanonical_w,canonical_w,time,E0,Z0,lambda,seed'];
+ I.L.forEach((m,j)=>rows.push([...m,I.s[j],frame.w[j],frame.avg?.[j]??'',mc[j],can[j],frame.time,I.E,I.Z,lambdaValue,options.seed].join(',')));
+
+ let a=document.createElement('a');a.download='QG_K'+options.K+'_t'+frame.time.toFixed(2)+'.csv';a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+};
+window.onresize=()=>{editor();chart();field()};preset();
+
+</script></body></html>
