@@ -1,0 +1,478 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>QG Thermalization | Python-GFDLab</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #f8fafc;
+            color: #253445;
+            line-height: 1.8;
+        }
+
+        header {
+            background-color: #17324d;
+            color: white;
+            padding: 45px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 32px;
+            margin: 0;
+        }
+
+        main {
+            max-width: 850px;
+            margin: 50px auto;
+            padding: 0 25px;
+        }
+
+        h2 {
+            color: #17324d;
+            border-bottom: 2px solid #e4eaf0;
+            padding-bottom: 8px;
+        }
+
+        a {
+            color: #176b99;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        footer {
+            text-align: center;
+            color: #718096;
+            padding: 25px;
+            font-size: 14px;
+        }
+    *{box-sizing:border-box;border-radius:0!important}main{box-sizing:content-box;margin:32px auto;color:black}
+header p{margin:5px 0 0;color:#cfdfec;letter-spacing:1px}
+main h2{color:black;font-size:22px;margin:22px 0 12px;padding-bottom:4px}
+p{margin:8px 0}a,button{font:inherit;color:#0000cc;text-decoration:underline;text-underline-offset:2px}
+button{background:none;border:0;padding:0;cursor:pointer}button:disabled{color:#656565;text-decoration:none;cursor:default}button:hover:enabled,a:hover{color:#000080}
+input,select{font:inherit;font-size:15px;line-height:1.5;color:black;background:white;border:1px solid #89929a;padding:3px 6px;width:100%;height:32px;min-width:0}
+label{font-size:14px;min-width:0}fieldset{padding:0;margin:0;border:0;min-width:0}
+.grid{display:grid;gap:10px 20px;grid-template-columns:repeat(4,1fr)}.actions{display:flex;gap:6px 20px;align-items:baseline;flex-wrap:wrap;margin:10px 0}
+#clock{margin-left:auto;font-variant-numeric:tabular-nums}
+#info,#status,#drift,figcaption,.hint{font-size:14px;line-height:1.55}
+#status{min-height:1.55em}#error{color:#912300;font-size:14px}
+figure{margin:17px 0 12px;background:white;padding:14px 10px 10px}
+.plots{display:grid;grid-template-columns:39fr 61fr;gap:10px}
+.plots>div{min-width:0}canvas{display:block;width:100%;height:300px}
+.titles{font:17px Georgia,serif;text-align:center;margin:2px 0 6px}
+.legend{display:flex;gap:7px 17px;flex-wrap:wrap;justify-content:center;font:14px Georgia,serif;margin:4px 0 10px}
+.legend span:before{content:"";display:inline-block;width:22px;border-top:2px solid var(--c);margin:0 5px 4px 0}
+.legend span:last-child:before{border-top-style:dashed}
+figcaption{border-top:1px solid #ddd;padding:9px 5px 0}
+#modebar{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;font-size:14px}
+#modebar button[aria-pressed=true]{color:black;text-decoration:none;font-weight:bold}
+.track{height:3px;background:#dbe4ec}.track div{background:#184d7a;height:100%;width:0}
+footer{color:#374553}input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid #1873b0;outline-offset:2px}
+@media(max-width:690px){.plots{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}header{padding:26px 12px}header h1{font-size:25px}main{margin:22px auto;padding:0 15px}figure{padding:10px 3px}#clock{width:100%;margin:0}.actions{gap:4px 14px}#field{height:310px}}
+#edit{touch-action:none;cursor:crosshair;height:164px;background:white}
+#bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:5px}
+summary{display:inline;cursor:pointer;color:#0000cc;text-decoration:underline;font-size:14px}
+#timeerror{color:#912300;font-size:14px}#status:empty{display:none}
+#info{font-size:16px;font-variant-numeric:tabular-nums}#info b{font-weight:400}
+</style></head><body>
+
+    <header>
+        <h1>Quasigeostrophic Thermalization</h1>
+        <p>Python-GFDLab</p>
+    </header>
+
+    <main>
+
+        <!-- Back to homepage -->
+
+        <p>
+            <a href="../index.html">
+                ← Back to home
+            </a>
+        </p>
+
+<section><h2>Introduction</h2>
+<p>How does turbulence redistribute energy across scales? Draw an initial vorticity spectrum, compare two equilibrium predictions, then follow a single inviscid flow on a periodic square.</p></section>
+<section><h2>Initial Spectrum</h2>
+<fieldset id="controls">
+<div class="grid"><label>Truncation<select id="cut"><option value="10">K = 10 · fast</option><option value="20">K = 20 · full</option></select></label>
+<label>Initial shape<select id="preset"><option value="band">Low band</option><option value="split">Two bands</option><option value="stage">Stage I · A</option><option value="custom">Custom</option></select></label>
+<label>Random seed<input id="seed" type="number" min="0" max="4294967295" step="1" value="42"></label>
+<label>MC samples<select id="ns"><option>10000</option><option selected>50000</option><option>200000</option></select></label>
+</div>
+<div class="card"><p class="hint">Drag to edit the enstrophy in each shell. Drag down to zero to remove a shell. &nbsp; <button id="clear">Clear</button></p>
+<canvas id="edit" aria-label="Editable enstrophy spectrum"></canvas>
+<details><summary>Enter exact shell totals</summary><div id="bins"></div></details></div>
+</fieldset>
+<p id="info">Energy <i>E</i>₀ = <b id="E"></b> &nbsp; &nbsp; Enstrophy <i>Z</i>₀ = <b id="Z"></b></p>
+<div class="actions"><button id="prepare">Compute equilibria</button><button id="reset">Reset</button></div>
+<div id="status" role="status"></div><div id="error" role="alert"></div></section>
+<section><h2>Numerical Simulation</h2>
+<div class="grid">
+<label>End time <i>T</i><input id="end" type="number" value="300" min="0.1" step="0.1"></label>
+<label>Average from <i>t</i>₁<input id="from" type="number" value="200" min="0" step="0.1"></label>
+<label>Average to <i>t</i>₂<input id="to" type="number" value="300" min="0.1" step="0.1"></label>
+<label>Plot range<select id="scale"><option value="auto">Full range</option><option value="detail">Near unity</option></select></label>
+</div>
+<div id="timeerror" role="alert"></div><div class="actions"><button id="start" disabled>Start simulation</button><button id="pause" disabled>Pause</button><button id="rewind" disabled>Rewind</button><span id="clock">t = 0 / 300</span></div>
+<div class="track"><div id="progress"></div></div>
+<div id="modebar">DNS spectrum <button id="now" aria-pressed="true">Instantaneous</button><button id="avg" aria-pressed="false">Time average</button></div>
+<figure><div class="plots">
+<div><div class="titles">(a) &nbsp; Streamfunction <i>ψ</i>(<i>x</i>, <i>y</i>)</div><canvas id="field" aria-label="Streamfunction on the periodic square"></canvas></div>
+<div><div class="titles">(b) &nbsp; Pseudoenergy per mode</div><canvas id="chart" aria-label="DNS and equilibrium spectra"></canvas></div>
+</div><div class="legend"><span id="dnslabel" style="--c:#164b80">DNS</span><span style="--c:#ce4b1c">Microcanonical</span><span style="--c:#00735e">Canonical</span></div>
+<figcaption id="caption"></figcaption></figure>
+<div id="drift"></div>
+<div class="actions"><button id="download" disabled>Download simulation data (.npz)</button></div>
+<p class="hint">Raw complex vorticity coefficients, wavevectors, times, energy and enstrophy at Δt = 0.1, including the initial field. Read with <code>numpy.load</code>.</p>
+</section></main><footer>© 2026 Python-GFDLab</footer>
+
+<script id="engine" type="text/plain">
+'use strict';
+const F=n=>new Float64Array(n),pi=Math.PI;
+function random(seed){return ()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)+.5}}
+function rng(s){let r=random(s);return ()=>r()/4294967296}
+function modes(K){
+ let list=[];for(let x=0;x<=K;x++)for(let y=-K;y<=K;y++){
+ let d=x*x+y*y;if((x||y>0)&&d<=K*K)list.push([x,y,d])}return list
+}
+function initial(o){
+ const L=modes(o.K),M=L.length,r=rng(o.seed),s=F(M),b=F(o.K+1),z=F(2*M),a=L.map(m=>1/m[2]);
+ let A=0,B=0;
+ for(let j=0;j<M;j++){let k=Math.sqrt(L[j][2]),i=Math.round(k),v=-Math.log(r());
+ if(o.stage){i=k>=3&&k<=4?1:k>=5&&k<=6?2:0;if(!i)v=0}
+ s[j]=v;b[i]+=v;if(i===1)A+=v*a[j];if(i===2)B+=v*a[j]}
+ let frac=(.75/15.076689-B/b[2])/(A/b[1]-B/b[2]),bars=F(o.K),E=0,Z=0;
+ for(let j=0;j<M;j++){let k=Math.sqrt(L[j][2]),i=Math.round(k);
+ if(o.stage){let p=k<=4?1:2;s[j]*=15.076689*(p===1?frac:1-frac)/b[p]}
+ else s[j]*=o.bars[i-1]/b[i];
+ bars[i-1]+=s[j];E+=a[j]*s[j];Z+=s[j];let theta=2*pi*r(),amp=Math.sqrt(s[j]);z[2*j]=amp*Math.cos(theta);z[2*j+1]=amp*Math.sin(theta)}
+ return {L,M,a,z,s,E,Z,bars}
+}
+function canonical(a,E,Z){
+ let lo=Math.min(...a),hi=1,target=E/Z;
+ if(!(target>lo+1e-12&&target<hi-1e-12))throw Error('Add another radius away from the spectral boundary.');
+ let l=0,r=1,u=a.map(x=>(x-lo)/(hi-lo)),rates;
+ for(let it=0;it<70;it++){
+ let t=(l+r)/2;rates=u.map(x=>t*x+(1-t)*(1-x));let sum=0;
+ for(let j=0;j<a.length;j++)sum+=(a[j]-target)/rates[j];
+ if(sum>0)l=t;else r=t}
+ let t=(l+r)/2,alpha=(1-t-t*lo)/(1-lo),mu=(2*t-1)/(1-lo);
+ let lam=alpha>1e-10?mu/alpha:0, h=a.map(x=>1+lam*x);
+ let g=rates.map((v,i)=>h[i]/v),sum=g.reduce((p,q)=>p+q,0);
+ return {lam,h,can:g.map(x=>x/sum)}
+}
+function sample(a,E,Z,count,seed){
+ const M=a.length,r=rng(seed^0x43f1589),idx=[],low=[],high=[],s=F(M),avg=F(M);
+ let min=Math.min(...a);
+ a.forEach((x,j)=>{if(x===1)high.push(j);else idx.push(j);if(x===min)low.push(j)});
+ let scale=idx.map(i=>(Z-E)/(1-a[i])),bound=Z-Math.min(...scale),accepted=0,tries=0;
+ function progress(n){if(n%1000===0)postMessage({type:'mc',p:n/count})}
+ while(accepted<count && (tries<2000||accepted/tries>.02)){
+ tries++;let sum=0,R=Z;
+ for(let j of idx){s[j]=-Math.log(r());sum+=s[j]}
+ for(let i=0;i<idx.length;i++){let j=idx[i];s[j]*=scale[i]/sum;R-=s[j]}
+ if(R<=r()*bound)continue;
+ for(let j of idx)avg[j]+=s[j];for(let j of high)avg[j]+=R/2;accepted++;progress(accepted)
+ }
+ let method='Independent rejection';
+ if(accepted<count){
+ // A random scan of uniform chords on triples with two distinct anchor radii.
+ method='Constrained Gibbs';avg.fill(0);s.fill(0);
+ let H=(E-min*Z)/(1-min);for(let j of high)s[j]=H/high.length;for(let j of low)s[j]=(Z-H)/low.length;
+ const sweep=Math.max(32,Math.ceil(M/4)),burn=100*M;
+ for(let i=-burn;i<count*sweep;i++){
+ let j=Math.floor(r()*M),p=high[Math.floor(r()*high.length)],q=low[Math.floor(r()*low.length)];
+ if(j!==p&&j!==q){
+ let w=(a[j]-min)/(1-min),v=1-w;
+ let delta=r()*(s[j]+Math.min(w?s[p]/w:Infinity,v?s[q]/v:Infinity))-s[j];
+ s[j]+=delta;s[p]=Math.max(0,s[p]-w*delta);s[q]=Math.max(0,s[q]-v*delta)}
+ if(i>=0&&i%sweep===0){for(let j=0;j<M;j++)avg[j]+=s[j];progress(i/sweep)}
+ }}
+ return {mean:avg.map(x=>x/count),method}
+}
+function solver(o,I,ref){
+ const {L,M,a,E,Z}=I,N=o.K===10?32:64,D=N*N,z=I.z.slice(),P=Z+ref.lam*E;
+ const rev=new Int32Array(N),cs=F(N),sn=F(N),grid=F(2*D),grad=F(2*D);
+ for(let i=0;i<N;i++){rev[i]=(rev[i>>1]>>1)|((i&1)*N/2);cs[i]=Math.cos(2*pi*i/N);sn[i]=Math.sin(2*pi*i/N)}
+ function fft(g,inv){
+ for(let pass=0;pass<2;pass++){
+ let stride=pass?2*N:2;
+ for(let line=0;line<N;line++){
+ let base=pass?2*line:2*line*N;
+ for(let i=0;i<N;i++)if(rev[i]>i){let x=base+i*stride,y=base+rev[i]*stride,u=g[x],v=g[x+1];g[x]=g[y];g[x+1]=g[y+1];g[y]=u;g[y+1]=v}
+ for(let len=2;len<=N;len*=2){
+ let half=len/2,step=N/len;
+ for(let i=0;i<N;i+=len)for(let j=0;j<half;j++){
+ let x=base+(i+j)*stride,y=x+half*stride,c=cs[j*step],s=sn[j*step]*inv;
+ let u=c*g[y]-s*g[y+1],v=c*g[y+1]+s*g[y];g[y]=g[x]-u;g[y+1]=g[x+1]-v;g[x]+=u;g[x+1]+=v
+ }}}}}
+ let pos=[],neg=[],kx=F(M),ky=F(M);
+ L.forEach(([x,y],j)=>{pos.push(2*((y+N)%N*N+x));neg.push(2*((N-y)%N*N+(N-x)%N));kx[j]=x;ky[j]=y});
+ function rhs(z,out){
+ grid.fill(0);grad.fill(0);
+ for(let j=0;j<M;j++){
+ let i=pos[j],l=neg[j],x=kx[j],y=ky[j],u=-z[2*j+1],v=z[2*j],f=a[j];
+ // Pack u+i v and zeta_x+i zeta_y, with both conjugate modes.
+ grid[i]=f*(y*u+x*v);grid[i+1]=f*(y*v-x*u);
+ grid[l]=f*(y*u-x*v);grid[l+1]=f*(-y*v-x*u);
+ grad[i]=x*u-y*v;grad[i+1]=x*v+y*u;grad[l]=x*u+y*v;grad[l+1]=-x*v+y*u
+ }
+ fft(grid,1);fft(grad,1);let speed=0;
+ for(let i=0;i<2*D;i+=2){let x=grid[i],y=grid[i+1];speed=Math.max(speed,Math.abs(x)+Math.abs(y));grid[i]=-x*grad[i]-y*grad[i+1];grid[i+1]=0}
+ fft(grid,-1);
+ for(let j=0;j<M;j++){let p=pos[j];out[2*j]=grid[p]/D;out[2*j+1]=grid[p+1]/D}
+ return speed}
+ let k=F(2*M),temp=F(2*M),sum=F(2*M),time=0,tick=0,peak=0;
+ function spectrum(){
+ let e=0,b=0,w=F(M);for(let j=0;j<M;j++){let s=z[2*j]**2+z[2*j+1]**2;e+=s*a[j];b+=s;w[j]=s*ref.h[j]}
+ let p=b+ref.lam*e;for(let j=0;j<M;j++)w[j]/=p;
+ let de=e/E-1,dz=b/Z-1;peak=Math.max(peak,Math.abs(de),Math.abs(dz));
+ if(!(peak<.001))throw Error('Invariant drift exceeded 0.1%. Reduce the initial amplitude and recompute.');
+ return {w,de,dz}}
+ function saveState(){
+  const state=z.slice();postMessage({type:'state',tick,state},[state.buffer])
+ }
+ saveState();
+ function step(){
+ let speed=rhs(z,k),dt=Math.min(.004*20/o.K,.084/(o.K*speed),(tick+1)/10-time);
+ for(let i=0;i<z.length;i++){sum[i]=k[i];temp[i]=z[i]+dt*.5*k[i]}
+ for(let stage=1;stage<3;stage++){rhs(temp,k);let c=stage===1?.5:1;for(let i=0;i<z.length;i++){sum[i]+=2*k[i];temp[i]=z[i]+dt*c*k[i]}}
+ rhs(temp,k);for(let i=0;i<z.length;i++)z[i]+=dt*(sum[i]+k[i])/6;
+ time+=dt;
+ if(time>=(tick+1)/10-1e-11){time=++tick/10;let {w}=spectrum();saveState()}
+ }
+ function frame(){
+ grid.fill(0);for(let j=0;j<M;j++){let p=pos[j],q=neg[j];grid[p]=grid[q]=-z[2*j]*a[j];grid[p+1]=-z[2*j+1]*a[j];grid[q+1]=-grid[p+1]}
+ fft(grid,1);let field=F(D);for(let i=0;i<D;i++)field[i]=grid[i*2];
+ postMessage({type:'frame',time,N,field,...spectrum(),peak})}
+ return {step,frame,done:()=>tick>=o.end}
+}
+let timer,sim,playing=false,config,init,ref;
+function loop(){
+ if(!playing)return;
+ try{let start=performance.now();do{sim.step()}while(!sim.done()&&performance.now()-start<43);
+ sim.frame();if(sim.done()){playing=false;postMessage({type:'done'})}else timer=setTimeout(loop,0)
+ }catch(e){fail(e)}}
+function fail(e){playing=false;postMessage({type:'error',msg:e.message})}
+onmessage=({data:o})=>{try{
+ if(o.cmd==='prepare'){
+ config=o;init=initial(o);ref=canonical(init.a,init.E,init.Z);
+ let res=sample(init.a,init.E,init.Z,o.ns,o.seed),mc=res.mean.map((s,i)=>s*ref.h[i]/(init.Z+ref.lam*init.E));
+ sim=solver(o,init,ref);sim.frame();postMessage({type:'ready',mc,can:ref.can,lam:ref.lam,method:res.method})}
+ if(o.cmd==='start'&&!playing){config.end=o.end;playing=true;loop()}
+ if(o.cmd==='pause'){clearTimeout(timer);playing=false;sim.frame()}
+ if(o.cmd==='rewind'){clearTimeout(timer);playing=false;sim=solver(config,init,ref);sim.frame()}
+ }catch(e){fail(e)}}
+
+</script>
+<script>
+'use strict';
+const F=n=>new Float64Array(n),pi=Math.PI;
+function random(seed){return ()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)+.5}}
+function rng(s){let r=random(s);return ()=>r()/4294967296}
+function modes(K){
+ let list=[];for(let x=0;x<=K;x++)for(let y=-K;y<=K;y++){
+ let d=x*x+y*y;if((x||y>0)&&d<=K*K)list.push([x,y,d])}return list
+}
+function initial(o){
+ const L=modes(o.K),M=L.length,r=rng(o.seed),s=F(M),b=F(o.K+1),z=F(2*M),a=L.map(m=>1/m[2]);
+ let A=0,B=0;
+ for(let j=0;j<M;j++){let k=Math.sqrt(L[j][2]),i=Math.round(k),v=-Math.log(r());
+ if(o.stage){i=k>=3&&k<=4?1:k>=5&&k<=6?2:0;if(!i)v=0}
+ s[j]=v;b[i]+=v;if(i===1)A+=v*a[j];if(i===2)B+=v*a[j]}
+ let frac=(.75/15.076689-B/b[2])/(A/b[1]-B/b[2]),bars=F(o.K),E=0,Z=0;
+ for(let j=0;j<M;j++){let k=Math.sqrt(L[j][2]),i=Math.round(k);
+ if(o.stage){let p=k<=4?1:2;s[j]*=15.076689*(p===1?frac:1-frac)/b[p]}
+ else s[j]*=o.bars[i-1]/b[i];
+ bars[i-1]+=s[j];E+=a[j]*s[j];Z+=s[j];let theta=2*pi*r(),amp=Math.sqrt(s[j]);z[2*j]=amp*Math.cos(theta);z[2*j+1]=amp*Math.sin(theta)}
+ return {L,M,a,z,s,E,Z,bars}
+}
+const $=s=>document.getElementById(s),engine=URL.createObjectURL(new Blob([$('engine').textContent],{type:'text/javascript'}));
+let worker,bars,I,frame,mc,can,drag=false,cap,options,radii,groups,phase,lambdaValue,raw=[],view='now',mean,count=0,weights;
+function times(){
+ return ['end','from','to'].map(k=>Math.round(10*$(k).valueAsNumber))
+}
+function validate(){
+ let [T,a,b]=times(),msg='';
+ if(['end','from','to'].some(k=>!$(k).value||!$(k).validity.valid)||!(0<=a&&a<b&&b<=T))msg='Use 0 ≤ t₁ < t₂ ≤ T in steps of 0.1.';
+ else if((T+1)*I.M*16>512*1024**2)msg='This run would exceed 512 MiB of raw snapshots. Shorten the end time or reduce K.';
+ $('timeerror').textContent=msg;
+ $('start').disabled=!!msg||!['ready','paused'].includes(phase);
+ $('download').disabled=raw.length<2||!!msg;
+ let time=frame?.time||0;
+ $('clock').textContent='t = '+time.toFixed(2)+' / '+(T/10||'—');
+ $('progress').style.width=(T?Math.min(100,1000*time/T):0)+'%'
+}
+function status(p,text){
+ phase=p;$('start').textContent=p==='paused'?'Resume':'Start simulation';
+ $('pause').disabled=p!=='running';$('rewind').disabled=!['running','paused','done'].includes(p);
+ $('prepare').disabled=['running','pending','paused'].includes(p)||!I?.Z;
+ $('controls').disabled=['running','paused'].includes(p);
+ $('end').disabled=['running','paused','done'].includes(p);
+ $('status').textContent=text;validate()
+}
+function clearData(){
+ raw=[];mean=F(I.M);count=0;view='now';$('drift').textContent='';
+}
+function canvas(id){
+ let el=$(id),w=el.clientWidth,h=el.clientHeight,r=window.devicePixelRatio||1;
+ el.width=w*r;el.height=h*r;let c=el.getContext('2d');c.scale(r,r);c.font='12px Arial';c.fillStyle='#000';return {w,h,c}
+}
+function editor(){
+ let {w,h,c}=canvas('edit'),step=(w-50)/bars.length;
+ c.textAlign='right';for(let i=0;i<=4;i++){let y=h-27-i*(h-40)/4;c.fillText(+(i*cap/4).toFixed(2),36,y+4);c.fillStyle='#e6edf2';c.fillRect(41,y,w-49,1);c.fillStyle='#000'}
+ bars.forEach((v,j)=>{let x=42+step*j,y=(h-40)*v/cap;c.fillStyle='#24769f';c.fillRect(x+step*.12,h-27-y,step*.76,y);c.fillStyle='#000';c.textAlign='center';if(step>19||j%2===1)c.fillText(j+1,x+step/2,h-8)})
+}
+function bins(){
+ $('bins').replaceChildren();bars.forEach((b,i)=>{let l=document.createElement('label'),v=document.createElement('input');l.textContent='k = '+(i+1);v.type='number';v.min=0;v.max=100;v.step='any';v.value=+b.toFixed(6);
+ v.oninput=()=>{bars[i]=Math.min(100,Math.max(0,+v.value||0));$('preset').value='custom';cap=Math.max(1,Math.ceil(Math.max(...bars)*1.1));refresh()};v.onchange=()=>v.value=bars[i];l.append(v);$('bins').append(l)})
+}
+function refresh(){
+ worker?.terminate();worker=null;frame=mc=can=null;
+ options={K:+$('cut').value,seed:+$('seed').value,bars,stage:$('preset').value==='stage',ns:+$('ns').value};
+ I=initial(options);if(options.stage)bars=Array.from(I.bars);
+ radii=[...new Set(I.L.map(x=>x[2]))].sort((x,y)=>x-y);groups=radii.map(d=>I.L.flatMap((m,i)=>m[2]===d?[i]:[]));
+ $('E').textContent=I.E.toFixed(6);$('Z').textContent=I.Z.toFixed(6);$('error').textContent='';
+ clearData();
+ status('edit',I.Z?'':'Add enstrophy to at least two shells.');
+ if(I.Z>0&&I.s.filter(x=>x>0).length===2&&I.s.every((v,j)=>!v||I.a[j]===1)){$('prepare').disabled=true;$('error').textContent='Add another shell to allow spectral transfer.'}
+ if(!$('seed').value||!$('seed').validity.valid){$('prepare').disabled=true;$('error').textContent='Enter an integer seed from 0 to 4294967295.'}
+ editor();field();chart()
+}
+function preset(){
+ let key=$('preset').value;if(key==='stage')$('cut').value='20';
+ let K=+$('cut').value;
+ if(key!=='custom')bars=Array.from({length:K},(_,j)=>key==='split'?(j===1?2:j===K-2?9:0):([0,2,5,3][j]||0));
+ cap=10;refresh();cap=Math.max(10,Math.ceil(Math.max(...bars)*1.1));editor();bins()
+}
+$('preset').onchange=preset;$('cut').onchange=()=>{$('preset').value='band';preset()};
+$('seed').oninput=()=>{refresh();bins()};$('ns').onchange=refresh;
+$('clear').onclick=()=>{bars.fill(0);$('preset').value='custom';refresh();bins()};
+$('reset').onclick=()=>{$('seed').value=42;$('cut').value=10;$('preset').value='band';$('ns').value=50000;$('end').dataset.old=300;$('end').value=300;$('from').value=200;$('to').value=300;$('scale').value='auto';preset()};
+function paint(e){
+ if(!drag||$('controls').disabled)return;
+ let r=$('edit').getBoundingClientRect(),j=Math.floor((e.clientX-r.left-42)/(r.width-50)*bars.length);
+ if(j<0||j>=bars.length)return;
+ $('preset').value='custom';bars[j]=Math.max(0,Math.min(cap,Math.round((r.bottom-27-e.clientY)/(r.height-40)*cap*20)/20));refresh();bins()
+}
+$('edit').onpointerdown=e=>{if(!$('controls').disabled){drag=true;$('edit').setPointerCapture(e.pointerId);paint(e)}};
+$('edit').onpointermove=paint;$('edit').onlostpointercapture=()=>drag=false;
+function accumulate(i){
+ const [,a,b]=times();if(!(i>a&&i<=b)||!weights)return;
+ const z=raw[i],m=I.M;let tot=0;count++;
+ for(let j=0;j<m;j++)tot+=weights[j]*(z[2*j]**2+z[2*j+1]**2);
+ for(let j=0;j<m;j++)mean[j]+=(weights[j]*(z[2*j]**2+z[2*j+1]**2)/tot-mean[j])/count
+}
+function field(){
+ const {c,w,h}=canvas('field'),side=Math.min(w-55,h-68),x=(w-side)/2+8,y=8;
+ c.font='14px Georgia';c.fillStyle='#000';c.textAlign='center';
+ if(frame){
+ let {field:v,N}=frame,lim=Math.max(...v.map(Math.abs))||1;
+ let temp=document.createElement('canvas');temp.width=temp.height=N;let t=temp.getContext('2d'),img=t.createImageData(N,N);
+ for(let i=0;i<N*N;i++){let q=v[i]/lim,s=Math.abs(q),rgb=q<0?[26,65,154]:[178,23,49];for(let j=0;j<3;j++)img.data[i*4+j]=251+(rgb[j]-251)*s;img.data[i*4+3]=255}
+ t.putImageData(img,0,0);c.save();c.translate(x,y+side);c.scale(1,-1);c.imageSmoothingQuality='high';c.drawImage(temp,0,0,side,side);c.restore();
+ let b=y+side+28,grad=c.createLinearGradient(x,0,x+side,0);grad.addColorStop(0,'#1a419a');grad.addColorStop(.5,'#fbfbfb');grad.addColorStop(1,'#b21731');c.fillStyle=grad;c.fillRect(x,b,side,8);c.strokeRect(x,b,side,8);c.fillStyle='#000';c.fillText('0',x+side/2,b+24);c.fillText('−'+lim.toFixed(2),x+12,b+24);c.fillText(lim.toFixed(2),x+side-12,b+24)
+ }else c.fillText('Compute equilibria to preview ψ',x+side/2,y+side/2);
+ c.strokeRect(x,y,side,side);
+ for(let i=0;i<3;i++){
+ let s=['0','π','2π'][i];c.fillText(s,x+side*i/2,y+side+16);c.fillText(s,x-15,y+side*(1-i/2)+4)}
+ c.font='italic 15px Georgia';c.fillText('x',x+side*.75,y+side+16);c.fillText('y',x-15,y+side*.25)
+}
+function pool(v){return groups.map(g=>I.M*g.reduce((s,j)=>s+v[j],0)/g.length)}
+function chart(){
+ let {w,h,c}=canvas('chart'),late=view==='avg',zoom=$('scale').value==='detail';
+ let y=frame?(late?(count?mean:null):frame.w):null;
+ let series=[y&&pool(y),mc&&pool(mc),can&&pool(can)],data=series.filter(Boolean).flat();
+ let top=zoom?1.15:Math.max(1.08,...data)*1.04,bot=zoom?.85:Math.max(0,Math.min(.93,...data)-.06*(top-Math.min(...data,.93)));
+ if(!data.length){bot=0;top=1.2}
+ let X=d=>52+(w-70)*(Math.sqrt(d)-1)/(options.K-1),Y=v=>h-48-(h-65)*(v-bot)/(top-bot);
+ c.font='13px Georgia';c.strokeStyle='#111';c.fillStyle='#000';c.textAlign='right';
+ c.strokeRect(52,17,w-70,h-65);
+ function tick(x,y,dx,dy){c.beginPath();c.moveTo(x,y);c.lineTo(x+dx,y+dy);c.stroke()}
+ for(let i=0;i<=5;i++){let v=bot+(top-bot)*i/5;c.fillText(+v.toPrecision(3),45,Y(v)+4);tick(52,Y(v),5,0);tick(w-18,Y(v),-5,0)}
+ c.textAlign='center';for(let k=1;k<=options.K;k++)if(k===1||k%(options.K/5)===0){c.fillText(k,X(k*k),h-31);tick(X(k*k),h-48,0,-5);tick(X(k*k),17,0,5)}
+ c.font='15px Georgia';c.fillText('Wavenumber  |k|',w/2+15,h-8);c.save();c.translate(12,h/2-15);c.rotate(-pi/2);c.fillText('M ⟨wₖ⟩',0,0);c.restore();
+ c.save();c.beginPath();c.rect(50,15,w-66,h-61);c.clip();
+ for(let i of [0,1,2]){let v=series[i];if(!v)continue;c.strokeStyle=c.fillStyle=['#164b80','#ce4b1c','#00735e'][i];c.lineWidth=i?1.9:1.15;c.setLineDash(i===2?[6,3]:[]);c.beginPath();v.forEach((q,j)=>c.lineTo(X(radii[j]),Y(q)));c.stroke();if(i===0)v.forEach((q,j)=>{c.beginPath();c.arc(X(radii[j]),Y(q),2,0,2*pi);c.fill()})}
+ c.restore();
+ let [,a,b]=times();$('dnslabel').textContent=late?'DNS mean':'DNS';
+ $('now').setAttribute('aria-pressed',!late);$('avg').setAttribute('aria-pressed',late);
+ $('caption').textContent=(!frame?'Each point averages modes of equal wavenumber magnitude.':late?(count?'Mean over '+a/10+' < t ≤ '+Math.min(b,raw.length-1)/10+' ('+count+' samples).':'Waiting for the selected averaging interval.'):'Instantaneous spectrum at t = '+frame.time.toFixed(2)+'.')+(zoom?' Display limited to 0.85–1.15.':'')
+}
+$('now').onclick=()=>{view='now';chart()};$('avg').onclick=()=>{view='avg';chart()};
+$('scale').onchange=chart;
+for(let id of ['from','to'])$(id).oninput=()=>{
+ validate();mean.fill(0);count=0;for(let i=1;i<raw.length;i++)accumulate(i);chart()
+};
+$('end').onchange=()=>{
+ let T=+$('end').value;
+ if(T>0&&(+$('to').value>T||+$('to').value===Number($('end').dataset.old||300))){
+ $('to').value=T;if(+$('from').value>=T)$('from').value=Math.floor(T*10*2/3)/10}
+ $('end').dataset.old=T;$('from').oninput()
+};
+$('end').oninput=validate;
+function fail(m){worker?.terminate();$('error').textContent=m;status('edit','Adjust the parameters and compute again.')}
+$('prepare').onclick=()=>{
+ refresh();status('pending','Computing equilibrium spectra…');
+ worker=new Worker(engine);worker.onerror=e=>fail(e.message);
+ worker.onmessage=({data:d})=>{
+ if(d.type==='error')return fail(d.msg);
+ if(d.type==='mc')$('status').textContent='Monte Carlo sampling · '+Math.round(100*d.p)+'%';
+ if(d.type==='state'){
+ if(!d.tick){clearData();validate()}
+ raw[d.tick]=d.state;accumulate(d.tick);return}
+ if(d.type==='ready'){mc=d.mc;can=d.can;lambdaValue=d.lam;weights=I.a.map(x=>1+x*d.lam);status('ready','Equilibria ready.');chart()}
+ if(d.type==='frame'){frame=d;validate();
+ $('drift').textContent='ΔE/E₀ = '+d.de.toExponential(2)+'     ·     ΔZ/Z₀ = '+d.dz.toExponential(2);field();chart()}
+ if(d.type==='done'){view='avg';status('done','Simulation complete. Change the averaging interval here, or rewind to set a new end time.');chart()}
+ };worker.postMessage({...options,cmd:'prepare'})
+};
+$('start').onclick=()=>{status('running','Integrating…');worker.postMessage({cmd:'start',end:times()[0]})};
+$('pause').onclick=()=>{status('paused','Paused.');worker.postMessage({cmd:'pause'})};
+$('rewind').onclick=()=>{status('ready','Returning to the initial field.');worker.postMessage({cmd:'rewind'})};
+window.onresize=()=>{editor();chart();field()};preset();
+// Store uncompressed .npy arrays in a ZIP archive readable with numpy.load.
+const encoder=new TextEncoder(),crcTable=Uint32Array.from({length:256},(_,n)=>{
+ for(let i=0;i<8;i++)n=(n>>>1)^((n&1)?0xedb88320:0);return n>>>0
+});
+function archive(arrays){
+ const parts=[],dir=[];let offset=0,dirSize=0;
+ const header=(size,fields)=>{let u=new Uint8Array(size),d=new DataView(u.buffer);
+ for(let [pos,v,len] of fields)len===4?d.setUint32(pos,v,true):d.setUint16(pos,v,true);return u};
+ for(let [key,type,dims,buffers] of arrays){
+ let name=encoder.encode(key+'.npy'),shape='('+dims.join(', ')+(dims.length===1?',':'')+')';
+ let s="{'descr': '<"+type+"', 'fortran_order': False, 'shape': "+shape+", }";
+ s+=' '.repeat(63-(10+s.length)%64)+'\n';
+ let npy=Uint8Array.from([147,78,85,77,80,89,1,0,s.length&255,s.length>>8,...encoder.encode(s)]);
+ let chunks=[npy,...buffers],crc=-1,size=0;
+ for(let ar of chunks){let bytes=new Uint8Array(ar.buffer,ar.byteOffset,ar.byteLength);size+=bytes.length;for(let i=0;i<bytes.length;i++)crc=(crc>>>8)^crcTable[(crc^bytes[i])&255]}
+ crc=(crc^-1)>>>0;
+ let local=header(30,[[0,0x04034b50,4],[4,20],[12,33],[14,crc,4],[18,size,4],[22,size,4],[26,name.length]]);
+ let central=header(46,[[0,0x02014b50,4],[4,20],[6,20],[14,33],[16,crc,4],[20,size,4],[24,size,4],[28,name.length],[42,offset,4]]);
+ dir.push(central,name);dirSize+=46+name.length;parts.push(local,name,new Blob(chunks));offset+=30+name.length+size
+ }
+ let end=header(22,[[0,0x06054b50,4],[8,arrays.length],[10,arrays.length],[12,dirSize,4],[16,offset,4]]);
+ return new Blob([...parts,...dir,end],{type:'application/octet-stream'})
+}
+$('download').onclick=()=>{
+ const len=raw.length,M=I.M,t=F(len),ez=F(2*len);
+ for(let i=0;i<len;i++){let z=raw[i];t[i]=i/10;for(let j=0;j<M;j++){let v=z[2*j]**2+z[2*j+1]**2;ez[2*i]+=I.a[j]*v;ez[2*i+1]+=v}}
+ let arrays=[['time','f8',[len],[t]],['z','c16',[len,M],raw],['EZ','f8',[len,2],[ez]]];
+ for(let [i,key] of ['m','n','d'].entries())arrays.push([key,'i4',[M],[Int32Array.from(I.L,x=>x[i])]]);
+ for(let [key,v] of Object.entries({K:options.K,beta:0,E0:I.E,Z0:I.Z,seed:options.seed,lam:lambdaValue,interval:.1,average_from:times()[1]/10,average_to:times()[2]/10}))arrays.push([key,'f8',[],[Float64Array.of(v)]]);
+ let a=document.createElement('a');a.href=URL.createObjectURL(archive(arrays));a.download='QG_K'+options.K+'_seed'+options.seed+'_t'+t[len-1]+'.npz';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+};
+</script></body></html>
