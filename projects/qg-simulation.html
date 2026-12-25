@@ -1,0 +1,385 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>QG Simulation | Python-GFDLab</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #f8fafc;
+            color: #253445;
+            line-height: 1.8;
+        }
+
+        header {
+            background-color: #17324d;
+            color: white;
+            padding: 45px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 32px;
+            margin: 0;
+        }
+
+        main {
+            max-width: 850px;
+            margin: 50px auto;
+            padding: 0 25px;
+        }
+
+        h2 {
+            color: #17324d;
+            border-bottom: 2px solid #e4eaf0;
+            padding-bottom: 8px;
+        }
+
+        a {
+            color: #176b99;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        footer {
+            text-align: center;
+            color: #718096;
+            padding: 25px;
+            font-size: 14px;
+        }
+    *{box-sizing:border-box}main{box-sizing:content-box}header p{margin:5px 0 0;color:#cfdfec;letter-spacing:1px}h2{margin:30px 0 14px}h3{margin:0 0 6px;font-size:16px;color:#17324d}p{margin:10px 0}button,input,select{font:inherit;font-size:14px;border-radius:5px;border:1px solid #c3d2df;padding:6px 11px;color:#17324d;background:white}button{cursor:pointer;font-weight:bold}button:hover:enabled{border-color:#176b99;background:#edf6fc}button.primary{background:#176b99;color:white;border-color:#176b99}button.primary:hover:enabled{background:#11547a}button:disabled{opacity:.45;cursor:not-allowed}input{width:110px}label{display:flex;flex-direction:column;font-size:13px;font-weight:bold}fieldset{border:0;padding:0;margin:0;min-width:0}.row{display:flex;flex-wrap:wrap;align-items:end;gap:11px;margin:12px 0}.card{background:white;border:1px solid #dce5ed;border-radius:7px;padding:17px;min-width:0}canvas{display:block;width:100%}#edit{height:188px;cursor:crosshair;touch-action:none}small,.muted,summary{font-size:14px;color:#50677c}.stats{display:grid;grid-template-columns:repeat(4,1fr);background:#eaf1f7;padding:10px 15px;gap:10px;margin-top:14px;border-radius:5px}.stats span{font-size:12px;color:#50677c}.stats b{display:block;font-size:17px;font-variant-numeric:tabular-nums;color:#17324d}.views{display:grid;grid-template-columns: 36fr 64fr;gap:15px}.views .card{padding:13px}#field{aspect-ratio:1}#chart{height:275px}.bar{height:8px;background:linear-gradient(90deg,#18499c,#fafafa,#b62236);margin-top:12px}.legend,.scale{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#42576b}.scale{justify-content:space-between}.legend span:before{content:'';display:inline-block;width:17px;margin:0 5px 3px 0;border-top:3px solid var(--c)}.legend span:last-child:before{border-top-style:dashed}progress{width:100%;height:10px;accent-color:#176b99}#msg{color:#135d83;font-size:14px}#clock{margin-left:auto;font-weight:bold;font-variant-numeric:tabular-nums}summary{cursor:pointer;color:#176b99}details{margin-top:18px}code{overflow-wrap:anywhere}#bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:5px}#bins input{width:100%}#error{color:#a22}input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid #176b99;outline-offset:2px}
+@media(max-width:710px){.views{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}main{margin:25px auto;padding:0 14px}header{padding:25px 14px}header h1{font-size:26px}.card{padding:11px}#clock{width:100%}#field,.bar,.scale{max-width:360px;margin-left:auto;margin-right:auto}}
+body{font:15px/1.5 system-ui,sans-serif;background:#edf2f6}
+.shell{display:grid;grid-template-columns:330px minmax(0,1fr);min-height:100vh}
+aside{background:#132a40;color:#d5e3ef;padding:25px 23px}
+aside a,aside summary{color:#92ded9}h1{font-size:25px;line-height:1.15;margin:20px 0 8px;color:white;letter-spacing:-.6px}
+aside p,aside details{font-size:13px}aside .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}aside label{font-weight:500;gap:4px;min-width:0}
+input,select,button{font-size:13px;padding:7px 8px;min-width:0}aside input,aside select{width:100%;background:#203e57;color:white;border-color:#486078}
+aside .card{padding:12px}aside .card summary{color:#176b99}aside .card label{color:#17324d}aside small{font-size:12px;display:block}#edit{height:135px}
+aside button{background:transparent;color:white;border-color:#698397}aside button:hover:enabled{color:#17324d}
+#clear{grid-column:2;grid-row:3;align-self:end}.stats{grid-template-columns:1fr 1fr;background:#203e57;padding:10px 14px}.stats span{color:#bdcfdd}.stats b{color:white;font:16px/1.6 monospace}
+aside > .row{grid-template-columns:auto 70px}#msg{color:#92ded9;font-size:13px}#error{color:#ffc1aa}
+main{margin:auto 0;padding:32px clamp(18px,3vw,60px);min-width:0;max-width:none;box-sizing:border-box}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}h2{margin:0;border:0;padding:0;font-size:clamp(23px,2.4vw,38px);letter-spacing:-1px} .over{color:#247183;font-size:11px;font-weight:700;letter-spacing:2px}
+.views{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);margin:20px 0}.views .card{padding:18px;box-shadow:0 4px 16px #17294806}
+#field{margin:15px auto 0}#chart{height:clamp(245px,21vw,420px);margin-top:12px}#clock{font:16px monospace}#drift{font:13px/1.7 monospace}#note{font-size:12px}
+kbd{padding:1px 5px;border:1px solid #658095;border-radius:4px}details{margin-top:12px}
+@media(max-width:1100px){.shell{grid-template-columns:300px minmax(0,1fr)}.views{grid-template-columns:1fr}main{margin:0}#field,.bar,.scale{max-width:400px;margin-left:auto;margin-right:auto}}
+@media(max-width:730px){.shell{display:block}aside{padding:18px}main{padding:20px 12px}.views .card{padding:12px}#clock{width:100%}#chart{height:260px}}
+</style></head><body>
+<div class="shell"><aside><a href="qg-thermalization.html">← Theory &amp; references</a>
+<h1>QG Thermalization</h1><p>Choose an experiment or draw a spectrum. Change β to explore Rossby waves.</p>
+<fieldset id="controls">
+<div class="row"><label>Truncation<select id="cut"><option value="10">K = 10 · fast</option><option value="20">K = 20 · full</option></select></label>
+<label>Experiment<select id="preset"><option value="low">Low · 0.55</option><option value="medium">Medium · 0.95</option><option value="high">High · 2.079149</option><option value="band">Low band</option><option value="split">Two bands</option><option value="stage">Stage I · A</option><option value="custom">Custom</option></select></label>
+<label>Random seed<input id="seed" type="number" min="0" max="4294967295" step="1" value="42"></label>
+<label>β · gradient<input id="beta" type="number" step="any" value="0" required></label><label>End time<select id="end"><option>5000</option><option>300</option></select></label>
+<button id="clear">Clear</button></div>
+<div class="card"><h3>Enstrophy by shell</h3><small>Drag the bars to set shell totals. Draw down to zero to remove a shell.</small>
+<canvas id="edit" aria-label="Editable enstrophy spectrum"></canvas>
+<details><summary>Enter exact shell totals</summary><div id="bins"></div></details></div>
+</fieldset>
+<div class="stats"><span>Energy E₀<b id="E">—</b></span><span>Enstrophy Z₀<b id="Z">—</b></span><span>Weight λ<b id="lam">—</b></span><span>Independent modes<b id="M">—</b></span></div>
+<div class="row"><button class="primary" id="prepare">Compute spectra</button><button id="reset">Reset</button></div>
+<div id="msg" role="status"></div><div id="error" role="alert"></div>
+<details><summary id="help">Controls &amp; methods · H</summary>
+<p><kbd>P</kbd> Start / pause &nbsp; <kbd>R</kbd> Rewind</p><p>Rewind to unlock the inputs. After drawing, compute equilibria. Reset restores the low-energy run.</p>
+<p>Paper presets reconstruct Fig. 2 using approximate shell fractions (60/40, 14.5/85.5, 52/48%). Seeded exponential weights are tilted within each shell to match E₀ exactly. Phases are uniform. Editing a bar switches to ordinary seeded weights.</p>
+<p>Stage I A uses bands [3,4] and [5,6] at K = 20. Each shell spans k − ½ ≤ |k| &lt; k + ½. A single exact radius has no nonlinear transfer.</p>
+<p>Dealiased pseudospectral DNS uses adaptive RK4 and a Rossby integrating factor. No drag, forcing or topography. The color scale tracks the current maximum absolute ψ.</p>
+<p>DNS means use trapezoidal integration every 0.1 from t = 200. Points average equal |k|² modes. CSV values are per independent mode before averaging and multiplication by N. For custom states with α ≤ 0, the display uses λ = 0 and applies the correction relative to the canonical curve.</p></details></aside>
+<main><div class="top"><div><div class="over">PYTHON-GFDLAB &nbsp; / &nbsp; DNS</div><h2>Flow and equilibrium</h2></div><button onclick="document.getElementById('help').click();document.getElementById('help').scrollIntoView()">Help · H</button></div>
+<div class="row"><button class="primary" id="start" disabled>Start simulation</button><button id="pause" disabled>Pause</button><button id="stop" disabled>Rewind</button><span id="clock">t = 0.00 / 5000</span></div>
+<progress id="prog" max="5000" value="0"></progress>
+<div class="views"><div class="card"><h3>Streamfunction ψ(x, y)</h3><canvas id="field" aria-label="Streamfunction on the periodic square"></canvas><div class="bar"></div><div class="scale"><span id="neg">−</span><span>0</span><span id="pos">+</span></div><small>Periodic square [0, 2π)²</small></div>
+<div class="card"><h3>Normalized pseudoenergy</h3><div class="legend"><span style="--c:#19669e" id="lab">DNS</span><span style="--c:#d45426">First order</span><span style="--c:#232b34">Canonical</span></div>
+<canvas id="chart" aria-label="Pseudoenergy spectra versus wavenumber"></canvas>
+<div class="row"><label>DNS display<select id="view"><option value="now">Instantaneous</option><option selected value="avg">Mean since t = 200</option></select></label><label>Scale<select id="scale"><option value="auto">All values</option><option selected value="zoom">Equilibrium detail</option></select></label><label>Horizontal axis<select id="axis"><option>log |k|²</option><option>|k|</option></select></label></div><small id="note"></small></div></div>
+<p class="muted" id="drift">Relative invariant drift will appear here.</p>
+<button id="download" disabled>Export spectra · CSV</button>
+
+</main></div>
+<script id="engine" type="text/plain">
+'use strict';
+const F=n=>new Float64Array(n),pi=Math.PI;
+function random(seed){return ()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)+.5}}
+function rng(s){let r=random(s);return ()=>r()/4294967296}
+function modes(K){
+ let list=[];for(let x=0;x<=K;x++)for(let y=-K;y<=K;y++){
+ let d=x*x+y*y;if((x||y>0)&&d<=K*K)list.push([x,y,d])}return list
+}
+function initial(o){
+ const L=modes(o.K),M=L.length,r=rng(o.seed),s=F(M),b=F(o.K+1),z=F(2*M),a=L.map(m=>1/m[2]);
+ let A=0,B=0;
+ for(let j=0;j<M;j++){let k=Math.sqrt(L[j][2]),i=Math.round(k),v=-Math.log(r());
+ if(o.stage){i=k>=3&&k<=4?1:k>=5&&k<=6?2:0;if(!i)v=0}
+ s[j]=v;b[i]+=v;if(i===1)A+=v*a[j];if(i===2)B+=v*a[j]}
+ if(o.paper){
+ // Fix shell sums, then tilt the seeded within-shell weights to meet E.
+ let l=-3000,h=3000,t;
+ for(let n=0;n<75;n++){
+ t=(l+h)/2;b.fill(0);
+ let weights=a.map((v,j)=>s[j]*Math.exp(Math.max(-200,Math.min(200,t*(v-1/Math.round(Math.sqrt(L[j][2]))**2)))));
+ weights.forEach((v,j)=>b[Math.round(Math.sqrt(L[j][2]))]+=v);
+ let energy=0;
+ weights.forEach((v,j)=>{let i=Math.round(Math.sqrt(L[j][2]));let u=v*o.bars[i-1]/b[i];energy+=u*a[j];if(n===74)s[j]=u});
+ if(energy<o.paper[0])l=t;else h=t
+ }
+ }
+ let frac=(.75/15.076689-B/b[2])/(A/b[1]-B/b[2]),bars=F(o.K),E=0,Z=0;
+ for(let j=0;j<M;j++){let k=Math.sqrt(L[j][2]),i=Math.round(k);
+ if(o.stage){let p=k<=4?1:2;s[j]*=15.076689*(p===1?frac:1-frac)/b[p]}
+ else if(!o.paper)s[j]*=o.bars[i-1]/b[i];
+ bars[i-1]+=s[j];E+=a[j]*s[j];Z+=s[j];let theta=2*pi*r(),amp=Math.sqrt(s[j]);z[2*j]=amp*Math.cos(theta);z[2*j+1]=amp*Math.sin(theta)}
+ return {L,M,a,z,s,E,Z,bars}
+}
+function canonical(a,E,Z){
+ let lo=Math.min(...a),hi=1,target=E/Z;
+ if(!(target>lo+1e-12&&target<hi-1e-12))throw Error('Add another radius away from the spectral boundary.');
+ let l=0,r=1,u=a.map(x=>(x-lo)/(hi-lo)),rates;
+ for(let it=0;it<70;it++){
+ let t=(l+r)/2;rates=u.map(x=>t*x+(1-t)*(1-x));let sum=0;
+ for(let j=0;j<a.length;j++)sum+=(a[j]-target)/rates[j];
+ if(sum>0)l=t;else r=t}
+ let t=(l+r)/2,alpha=(1-t-t*lo)/(1-lo),mu=(2*t-1)/(1-lo);
+ let lam=alpha>1e-10?mu/alpha:0, h=a.map(x=>1+lam*x);
+ let g=rates.map((v,i)=>h[i]/v),sum=g.reduce((p,q)=>p+q,0);
+ // Centered b, up to a common scale. This also covers alpha near zero.
+ let N=a.length,can=g.map(x=>x/sum),q=a.map((x,j)=>(x-target)/rates[j]);
+ let mean=q.reduce((s,v)=>s+v,0)/N;q=q.map(v=>v-mean);
+ let S2=q.reduce((s,v)=>s+v*v,0),S3=q.reduce((s,v)=>s+v**3,0);
+ let first=q.map((v,j)=>can[j]*(1+1/N-v*v/S2+S3*v/(S2*S2)));
+ return {lam,h,can,first}
+}
+function solver(o,I,ref){
+ const {L,M,a,E,Z}=I,N=o.K===10?32:64,D=N*N,z=I.z.slice(),P=Z+ref.lam*E;
+ const rev=new Int32Array(N),cs=F(N),sn=F(N),grid=F(2*D),grad=F(2*D);
+ for(let i=0;i<N;i++){rev[i]=(rev[i>>1]>>1)|((i&1)*N/2);cs[i]=Math.cos(2*pi*i/N);sn[i]=Math.sin(2*pi*i/N)}
+ function fft(g,inv){
+ for(let pass=0;pass<2;pass++){
+ let stride=pass?2*N:2;
+ for(let line=0;line<N;line++){
+ let base=pass?2*line:2*line*N;
+ for(let i=0;i<N;i++)if(rev[i]>i){let x=base+i*stride,y=base+rev[i]*stride,u=g[x],v=g[x+1];g[x]=g[y];g[x+1]=g[y+1];g[y]=u;g[y+1]=v}
+ for(let len=2;len<=N;len*=2){
+ let half=len/2,step=N/len;
+ for(let i=0;i<N;i+=len)for(let j=0;j<half;j++){
+ let x=base+(i+j)*stride,y=x+half*stride,c=cs[j*step],s=sn[j*step]*inv;
+ let u=c*g[y]-s*g[y+1],v=c*g[y+1]+s*g[y];g[y]=g[x]-u;g[y+1]=g[x+1]-v;g[x]+=u;g[x+1]+=v
+ }}}}}
+ let pos=[],neg=[],kx=F(M),ky=F(M);
+ L.forEach(([x,y],j)=>{pos.push(2*((y+N)%N*N+x));neg.push(2*((N-y)%N*N+(N-x)%N));kx[j]=x;ky[j]=y});
+ function rhs(z,out){
+ grid.fill(0);grad.fill(0);
+ for(let j=0;j<M;j++){
+ let i=pos[j],l=neg[j],x=kx[j],y=ky[j],u=-z[2*j+1],v=z[2*j],f=a[j];
+ // Pack u+i v and zeta_x+i zeta_y, with both conjugate modes.
+ grid[i]=f*(y*u+x*v);grid[i+1]=f*(y*v-x*u);
+ grid[l]=f*(y*u-x*v);grid[l+1]=f*(-y*v-x*u);
+ grad[i]=x*u-y*v;grad[i+1]=x*v+y*u;grad[l]=x*u+y*v;grad[l+1]=-x*v+y*u
+ }
+ fft(grid,1);fft(grad,1);let speed=0;
+ for(let i=0;i<2*D;i+=2){let x=grid[i],y=grid[i+1];speed=Math.max(speed,Math.abs(x)+Math.abs(y));grid[i]=-x*grad[i]-y*grad[i+1];grid[i+1]=0}
+ fft(grid,-1);
+ for(let j=0;j<M;j++){let p=pos[j];out[2*j]=grid[p]/D;out[2*j+1]=grid[p+1]/D}
+ return speed}
+ let k=F(2*M),temp=F(2*M),sum=F(2*M),avg=F(M),prev,time=0,n=0,tick=0,peak=0;
+ function spectrum(){
+ let e=0,b=0,w=F(M);for(let j=0;j<M;j++){let s=z[2*j]**2+z[2*j+1]**2;e+=s*a[j];b+=s;w[j]=s*ref.h[j]}
+ let p=b+ref.lam*e;for(let j=0;j<M;j++)w[j]/=p;
+ let de=e/E-1,dz=b/Z-1;peak=Math.max(peak,Math.abs(de),Math.abs(dz));
+ if(!(peak<.001))throw Error('Invariant drift exceeded 0.1%. Reduce the initial amplitude and recompute.');
+ return {w,de,dz}}
+ // RK4 in the rotating frame, reset at the beginning of each step.
+ function rotate(v,dt){
+ if(!o.beta)return;
+ for(let j=0;j<M;j++){
+ let angle=o.beta*kx[j]*a[j]*dt,c=Math.cos(angle),s=Math.sin(angle),x=v[2*j],y=v[2*j+1];
+ v[2*j]=c*x-s*y;v[2*j+1]=s*x+c*y}
+ }
+ function step(){
+ let speed=rhs(z,k),dt=Math.min(.004*20/o.K,.084/(o.K*speed+Math.abs(o.beta)),(tick+1)/10-time);
+ for(let i=0;i<z.length;i++){sum[i]=k[i];temp[i]=z[i]+dt*.5*k[i]}
+ for(let stage=1;stage<3;stage++){rotate(temp,dt/2);rhs(temp,k);rotate(k,-dt/2);let c=stage===1?.5:1;for(let i=0;i<z.length;i++){sum[i]+=2*k[i];temp[i]=z[i]+dt*c*k[i]}}
+ rotate(temp,dt);rhs(temp,k);rotate(k,-dt);for(let i=0;i<z.length;i++)z[i]+=dt*(sum[i]+k[i])/6;
+ rotate(z,dt);time+=dt;
+ if(time>=(tick+1)/10-1e-11){time=++tick/10;let {w}=spectrum();if(tick>=2000){if(n)for(let j=0;j<M;j++)avg[j]+=((prev[j]+w[j])/2-avg[j])/n;prev=w;n++}}
+ }
+ function frame(){
+ grid.fill(0);for(let j=0;j<M;j++){let p=pos[j],q=neg[j];grid[p]=grid[q]=-z[2*j]*a[j];grid[p+1]=-z[2*j+1]*a[j];grid[q+1]=-grid[p+1]}
+ fft(grid,1);let field=F(D);for(let i=0;i<D;i++)field[i]=grid[i*2];
+ postMessage({type:'frame',time,N,field,avg:n>1?avg:null,meanEnd:tick/10,...spectrum(),peak})}
+ return {step,frame,done:()=>tick>=10*o.end}
+}
+let sim,playing=false,config,init,ref;
+function loop(){
+ if(!playing)return;
+ try{let start=performance.now();do{sim.step()}while(!sim.done()&&performance.now()-start<43);
+ sim.frame();if(sim.done()){playing=false;postMessage({type:'done'})}else setTimeout(loop,0)
+ }catch(e){fail(e)}}
+function fail(e){playing=false;postMessage({type:'error',msg:e.message})}
+onmessage=({data:o})=>{try{
+ if(o.cmd==='prepare'){
+ config=o;init=initial(o);ref=canonical(init.a,init.E,init.Z);
+  sim=solver(o,init,ref);sim.frame();postMessage({type:'ready',first:ref.first,can:ref.can,lam:ref.lam})}
+ if(o.cmd==='start'&&!playing){playing=true;loop()}
+ if(o.cmd==='pause')playing=false;
+ if(o.cmd==='rewind'){playing=false;sim=solver(config,init,ref);sim.frame()}
+ }catch(e){fail(e)}}
+
+</script>
+<script>
+'use strict';
+const F=n=>new Float64Array(n),pi=Math.PI;
+function random(seed){return ()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)+.5}}
+function rng(s){let r=random(s);return ()=>r()/4294967296}
+function modes(K){
+ let list=[];for(let x=0;x<=K;x++)for(let y=-K;y<=K;y++){
+ let d=x*x+y*y;if((x||y>0)&&d<=K*K)list.push([x,y,d])}return list
+}
+function initial(o){
+ const L=modes(o.K),M=L.length,r=rng(o.seed),s=F(M),b=F(o.K+1),z=F(2*M),a=L.map(m=>1/m[2]);
+ let A=0,B=0;
+ for(let j=0;j<M;j++){let k=Math.sqrt(L[j][2]),i=Math.round(k),v=-Math.log(r());
+ if(o.stage){i=k>=3&&k<=4?1:k>=5&&k<=6?2:0;if(!i)v=0}
+ s[j]=v;b[i]+=v;if(i===1)A+=v*a[j];if(i===2)B+=v*a[j]}
+ if(o.paper){
+ // Fix shell sums, then tilt the seeded within-shell weights to meet E.
+ let l=-3000,h=3000,t;
+ for(let n=0;n<75;n++){
+ t=(l+h)/2;b.fill(0);
+ let weights=a.map((v,j)=>s[j]*Math.exp(Math.max(-200,Math.min(200,t*(v-1/Math.round(Math.sqrt(L[j][2]))**2)))));
+ weights.forEach((v,j)=>b[Math.round(Math.sqrt(L[j][2]))]+=v);
+ let energy=0;
+ weights.forEach((v,j)=>{let i=Math.round(Math.sqrt(L[j][2]));let u=v*o.bars[i-1]/b[i];energy+=u*a[j];if(n===74)s[j]=u});
+ if(energy<o.paper[0])l=t;else h=t
+ }
+ }
+ let frac=(.75/15.076689-B/b[2])/(A/b[1]-B/b[2]),bars=F(o.K),E=0,Z=0;
+ for(let j=0;j<M;j++){let k=Math.sqrt(L[j][2]),i=Math.round(k);
+ if(o.stage){let p=k<=4?1:2;s[j]*=15.076689*(p===1?frac:1-frac)/b[p]}
+ else if(!o.paper)s[j]*=o.bars[i-1]/b[i];
+ bars[i-1]+=s[j];E+=a[j]*s[j];Z+=s[j];let theta=2*pi*r(),amp=Math.sqrt(s[j]);z[2*j]=amp*Math.cos(theta);z[2*j+1]=amp*Math.sin(theta)}
+ return {L,M,a,z,s,E,Z,bars}
+}
+const $=s=>document.getElementById(s),engine=URL.createObjectURL(new Blob([$('engine').textContent],{type:'text/javascript'}));
+let worker,bars,I,state,frame,first,can,drag=false,cap,options,radii,groups,phase,lambdaValue;
+function status(p,text){
+ phase=p;$('start').disabled=!['ready','paused'].includes(p);$('start').textContent=p==='paused'?'Resume':'Start simulation';
+ $('pause').disabled=p!=='running';$('stop').disabled=!['running','paused','done'].includes(p);
+ $('prepare').disabled=['running','pending','paused'].includes(p)||!I?.Z;
+ $('controls').disabled=['running','paused'].includes(p);$('download').disabled=!first;
+ $('msg').textContent=text
+}
+function canvas(id){
+ let el=$(id),w=el.clientWidth,h=el.clientHeight,r=window.devicePixelRatio||1;
+ el.width=w*r;el.height=h*r;let c=el.getContext('2d');c.scale(r,r);c.font='12px Arial';c.fillStyle='#476073';return {w,h,c}
+}
+function editor(){
+ let {w,h,c}=canvas('edit'),step=(w-50)/bars.length;
+ c.textAlign='right';for(let i=0;i<=4;i++){let y=h-27-i*(h-40)/4;c.fillText(+(i*cap/4).toFixed(2),36,y+4);c.fillStyle='#e6edf2';c.fillRect(41,y,w-49,1);c.fillStyle='#476073'}
+ bars.forEach((v,j)=>{let x=42+step*j,y=(h-40)*v/cap;c.fillStyle='#24769f';c.fillRect(x+step*.12,h-27-y,step*.76,y);c.fillStyle='#476073';c.textAlign='center';if(step>19||j%2===1)c.fillText(j+1,x+step/2,h-8)})
+}
+function bins(){
+ $('bins').replaceChildren();bars.forEach((b,i)=>{let l=document.createElement('label'),v=document.createElement('input');l.textContent='k = '+(i+1);v.type='number';v.min=0;v.max=100;v.step='any';v.value=+b.toFixed(6);
+ v.oninput=()=>{bars[i]=Math.min(100,Math.max(0,+v.value||0));$('preset').value='custom';cap=Math.max(1,Math.ceil(Math.max(...bars)*1.1));refresh()};v.onchange=()=>v.value=bars[i];l.append(v);$('bins').append(l)})
+}
+function refresh(){
+ worker?.terminate();worker=null;frame=first=can=null;
+ options={K:+$('cut').value,seed:+$('seed').value,bars,stage:$('preset').value==='stage',paper:cases[$('preset').value],beta:+$('beta').value,end:+$('end').value};
+ I=initial(options);if(options.stage||options.paper)bars=Array.from(I.bars);
+ radii=[...new Set(I.L.map(x=>x[2]))].sort((x,y)=>x-y);groups=radii.map(d=>I.L.flatMap((m,i)=>m[2]===d?[i]:[]));
+ $('E').textContent=I.E.toFixed(6);$('Z').textContent=I.Z.toFixed(6);$('M').textContent=I.M;$('lam').textContent='—';$('error').textContent='';
+ $('prog').max=options.end;$('prog').value=0;$('clock').textContent='t = 0.00 / '+options.end;$('drift').textContent='Relative invariant drift will appear here.';
+ status('edit',I.Z?'Compute both equilibrium spectra to unlock the simulation.':'Add enstrophy to at least two shells.');
+ if(I.Z>0&&I.s.filter(x=>x>0).length===2&&I.s.every((v,j)=>!v||I.a[j]===1)){$('prepare').disabled=true;$('error').textContent='Add another shell to allow spectral transfer.'}
+ if(!$('seed').value||!$('seed').validity.valid){$('prepare').disabled=true;$('error').textContent='Enter an integer seed from 0 to 4294967295.'}
+ if(!$('beta').validity.valid||!Number.isFinite(options.beta)){$('prepare').disabled=true;$('error').textContent='Enter a finite β.'}
+ editor();field();chart()
+}
+const cases={low:[.55,6,.60],medium:[.95,4,.145],high:[2.079149,3,.52]};
+function preset(){
+ let p=cases[$('preset').value];if(p)$('cut').value=10;
+ let key=$('preset').value;if(key==='stage')$('cut').value='20';
+ let K=+$('cut').value;
+ if(key!=='custom')bars=Array.from({length:K},(_,j)=>key==='split'?(j===1?2:j===K-2?9:0):([0,2,5,3][j]||0));
+ if(p){bars.fill(0);bars[p[1]-1]=22.75*p[2];bars[p[1]]=22.75*(1-p[2])}
+ cap=10;refresh();cap=Math.max(10,Math.ceil(Math.max(...bars)*1.1));editor();bins();if(!$('prepare').disabled)$('prepare').click()
+}
+$('preset').onchange=preset;$('cut').onchange=()=>{$('preset').value='band';preset()};
+$('seed').oninput=()=>{refresh();bins()};$('beta').oninput=refresh;
+for(let id of ['beta','seed','end'])$(id).onchange=()=>{refresh();bins();if(!$('prepare').disabled)$('prepare').click()};
+$('clear').onclick=()=>{bars.fill(0);$('preset').value='custom';refresh();bins()};
+$('reset').onclick=()=>{$('seed').value=42;$('cut').value=10;$('preset').value='low';$('beta').value=0;$('end').value=5000;$('view').value='avg';$('scale').value='zoom';$('axis').selectedIndex=0;preset()};
+function paint(e){
+ if(!drag||$('controls').disabled)return;
+ let r=$('edit').getBoundingClientRect(),j=Math.floor((e.clientX-r.left-42)/(r.width-50)*bars.length);
+ if(j<0||j>=bars.length)return;
+ $('preset').value='custom';bars[j]=Math.max(0,Math.min(cap,Math.round((r.bottom-27-e.clientY)/(r.height-40)*cap*20)/20));refresh();bins()
+}
+$('edit').onpointerdown=e=>{if(!$('controls').disabled){drag=true;$('edit').setPointerCapture(e.pointerId);paint(e)}};
+$('edit').onpointermove=paint;$('edit').onlostpointercapture=()=>drag=false;
+function field(){
+ let {w,h,c}=canvas('field');if(!frame){c.fillStyle='#eef3f8';c.fillRect(0,0,w,h);c.fillStyle='#4c6578';c.textAlign='center';c.fillText('Awaiting initial field',w/2,h/2);$('neg').textContent='−';$('pos').textContent='+';return}
+ let {field:v,N}=frame,lim=Math.max(...v.map(Math.abs))||1;
+ let temp=document.createElement('canvas');temp.width=temp.height=N;let t=temp.getContext('2d'),img=t.createImageData(N,N);
+ for(let i=0;i<N*N;i++){let q=v[i]/lim,x=Math.abs(q),rgb=q<0?[24,73,156]:[182,34,54];for(let j=0;j<3;j++)img.data[i*4+j]=250+(rgb[j]-250)*x;img.data[i*4+3]=255}
+ t.putImageData(img,0,0);c.translate(0,h);c.scale(1,-1);c.imageSmoothingQuality='high';c.drawImage(temp,0,0,w,h);
+ $('neg').textContent='−'+lim.toFixed(3);$('pos').textContent='+'+lim.toFixed(3)
+}
+function pool(v){return groups.map(g=>I.M*g.reduce((s,j)=>s+v[j],0)/g.length)}
+function chart(){
+ let {w,h,c}=canvas('chart'),late=$('view').value==='avg',zoom=$('scale').value==='zoom';
+ let y=frame?(late?frame.avg:frame.w):null;
+ let series=[y&&pool(y),first&&pool(first),can&&pool(can)];
+ let data=series.filter(Boolean).flat(),max=Math.max(1,...data),span=Math.max(.015,...series.slice(1).filter(Boolean).flat().map(v=>Math.abs(v-1)))*1.2,top=zoom?1+span:max*1.09,bot=zoom?1-span:Math.min(0,...data);
+ let log=$('axis').selectedIndex===0;
+ let X=d=>46+(w-62)*(log?Math.log(d)/Math.log(options.K**2):(Math.sqrt(d)-1)/(options.K-1)),Y=v=>h-37-(h-57)*(v-bot)/(top-bot);
+ c.textAlign='right';for(let i=0;i<=4;i++){let v=bot+(top-bot)*i/4;c.fillText(zoom?v.toFixed(3):+v.toPrecision(3),39,Y(v)+4);c.fillStyle='#e5ebf1';c.fillRect(45,Y(v),w-59,1);c.fillStyle='#476073'}
+ c.textAlign='center';if(log){for(let d of [1,2,5,10,20,50,100,200,400])if(d<=options.K**2)c.fillText(d,X(d),h-19)}else for(let k=1;k<=options.K;k++)if(k===1||k%(options.K/5)===0)c.fillText(k,X(k*k),h-19);
+ c.fillText(log?'Squared wavenumber |k|²':'Wavenumber |k|',w/2,h-2);c.fillText('N × w',28,12);
+ c.save();c.beginPath();c.rect(42,18,w-51,h-53);c.clip();
+ for(let i of [2,1,0]){let v=series[i];if(!v)continue;c.strokeStyle=c.fillStyle=['#19669e','#d45426','#232b34'][i];c.lineWidth=i?2:1.2;c.setLineDash(i===2?[6,3]:[]);c.beginPath();v.forEach((q,j)=>c.lineTo(X(radii[j]),Y(q)));if(i)c.stroke();if(i===0) v.forEach((q,j)=>{c.beginPath();c.arc(X(radii[j]),Y(q),2.6,0,2*pi);c.stroke()})}
+ c.restore();$('lab').textContent=late&&y?'DNS 200–'+frame.meanEnd.toFixed(1):late?'DNS mean':'DNS';
+ $('note').textContent=!first?'Equilibrium curves appear after computation.':late&&!y?'DNS mean appears after t = 200.':zoom?'Detail view clips outliers.':'Equal-radius averages. The Gibbs level is 1 when λ = μ/α.'
+}
+$('axis').onchange=$('view').onchange=$('scale').onchange=chart;
+function fail(m){worker?.terminate();$('error').textContent=m;status('edit','Adjust the input or recompute.')}
+$('prepare').onclick=()=>{
+ refresh();status('pending','Solving the Gibbs constraints and evaluating the first-order correction…');
+ worker=new Worker(engine);worker.onerror=e=>fail(e.message);
+ worker.onmessage=({data:d})=>{
+ if(d.type==='error')return fail(d.msg);
+
+ if(d.type==='ready'){first=d.first;can=d.can;lambdaValue=d.lam;$('lam').textContent=d.lam.toFixed(6);status('ready','Ready · β = '+options.beta+' · '+(options.K===10?'32 × 32':'64 × 64')+' grid');chart()}
+ if(d.type==='frame'){frame=d;$('clock').textContent='t = '+d.time.toFixed(2)+' / '+options.end;$('prog').value=d.time;
+ $('drift').textContent='ΔE/E₀ = '+d.de.toExponential(2)+'   ·   ΔZ/Z₀ = '+d.dz.toExponential(2)+'   ·   Max. drift = '+d.peak.toExponential(2);field();chart()}
+ if(d.type==='done'){$('view').value='avg';status('done','Completed. Showing the time mean over 200 ≤ t ≤ '+options.end+'.');chart()}
+ };worker.postMessage({...options,cmd:'prepare'})
+};
+$('start').onclick=()=>{status('running','Integrating the vorticity equation…');worker.postMessage({cmd:'start'})};
+$('pause').onclick=()=>{status('paused','Paused. Resume or rewind to the initial field.');worker.postMessage({cmd:'pause'})};
+$('stop').onclick=()=>{status('ready','Rewound to t = 0.');worker.postMessage({cmd:'rewind'})};
+$('download').onclick=()=>{
+ let rows=['kx,ky,d,initial_s,instant_w,late_mean_w,first_order_w,canonical_w,time,E0,Z0,lambda,seed,beta,mean_end'];
+ I.L.forEach((m,j)=>rows.push([...m,I.s[j],frame.w[j],frame.avg?.[j]??'',first[j],can[j],frame.time,I.E,I.Z,lambdaValue,options.seed,options.beta,frame.meanEnd>200?frame.meanEnd:''].join(',')));
+
+ let a=document.createElement('a');a.download='QG_K'+options.K+'_t'+frame.time.toFixed(2)+'.csv';a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+};
+window.onkeydown=e=>{
+ if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||/INPUT|SELECT/.test(e.target.tagName))return;
+ let id={p:phase==='running'?'pause':'start',r:'stop',h:'help'}[e.key.toLowerCase()];if(id)$(id).click()
+};
+window.onresize=()=>{editor();chart();field()};preset();
+
+</script></body></html>

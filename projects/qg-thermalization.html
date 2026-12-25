@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>QG Thermalization | Python-GFDLab</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #f8fafc;
+            color: #253445;
+            line-height: 1.8;
+        }
+
+        header {
+            background-color: #17324d;
+            color: white;
+            padding: 45px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 32px;
+            margin: 0;
+        }
+
+        main {
+            max-width: 850px;
+            margin: 50px auto;
+            padding: 0 25px;
+        }
+
+        h2 {
+            color: #17324d;
+            border-bottom: 2px solid #e4eaf0;
+            padding-bottom: 8px;
+        }
+
+        a {
+            color: #176b99;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        footer {
+            text-align: center;
+            color: #718096;
+            padding: 25px;
+            font-size: 14px;
+        }
+    *{box-sizing:border-box}main{box-sizing:content-box}header p{margin:5px 0 0;color:#cfdfec;letter-spacing:1px}h2{margin:30px 0 14px}h3{margin:0 0 6px;font-size:16px;color:#17324d}p{margin:10px 0}button,input,select{font:inherit;font-size:14px;border-radius:5px;border:1px solid #c3d2df;padding:6px 11px;color:#17324d;background:white}button{cursor:pointer;font-weight:bold}button:hover:enabled{border-color:#176b99;background:#edf6fc}button.primary{background:#176b99;color:white;border-color:#176b99}button.primary:hover:enabled{background:#11547a}button:disabled{opacity:.45;cursor:not-allowed}input{width:110px}label{display:flex;flex-direction:column;font-size:13px;font-weight:bold}fieldset{border:0;padding:0;margin:0;min-width:0}.row{display:flex;flex-wrap:wrap;align-items:end;gap:11px;margin:12px 0}.card{background:white;border:1px solid #dce5ed;border-radius:7px;padding:17px;min-width:0}canvas{display:block;width:100%}#edit{height:188px;cursor:crosshair;touch-action:none}small,.muted,summary{font-size:14px;color:#50677c}.stats{display:grid;grid-template-columns:repeat(4,1fr);background:#eaf1f7;padding:10px 15px;gap:10px;margin-top:14px;border-radius:5px}.stats span{font-size:12px;color:#50677c}.stats b{display:block;font-size:17px;font-variant-numeric:tabular-nums;color:#17324d}.views{display:grid;grid-template-columns: 36fr 64fr;gap:15px}.views .card{padding:13px}#field{aspect-ratio:1}#chart{height:275px}.bar{height:8px;background:linear-gradient(90deg,#18499c,#fafafa,#b62236);margin-top:12px}.legend,.scale{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:#42576b}.scale{justify-content:space-between}.legend span:before{content:'';display:inline-block;width:17px;margin:0 5px 3px 0;border-top:3px solid var(--c)}.legend span:last-child:before{border-top-style:dashed}progress{width:100%;height:10px;accent-color:#176b99}#msg{color:#135d83;font-size:14px}#clock{margin-left:auto;font-weight:bold;font-variant-numeric:tabular-nums}summary{cursor:pointer;color:#176b99}details{margin-top:18px}code{overflow-wrap:anywhere}#bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:5px}#bins input{width:100%}#error{color:#a22}input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid #176b99;outline-offset:2px}
+@media(max-width:710px){.views{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}main{margin:25px auto;padding:0 14px}header{padding:25px 14px}header h1{font-size:26px}.card{padding:11px}#clock{width:100%}#field,.bar,.scale{max-width:360px;margin-left:auto;margin-right:auto}}
+ .eq{background:white;border-left:3px solid #28799c;padding:12px 18px;font:19px/1.7 Georgia,serif;overflow:auto} .go{display:inline-block;background:#176b99;color:white;padding:10px 20px;border-radius:5px;margin:10px 0}li{margin:10px 0}li::marker{color:#176b99} </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Quasigeostrophic Thermalization</h1>
+        <p>Python-GFDLab</p>
+    </header>
+
+    <main>
+
+        <!-- Back to homepage -->
+
+        <p>
+            <a href="../index.html">
+                ← Back to home
+            </a>
+        </p>
+
+<h2>Introduction</h2>
+<p>Start with vorticity concentrated in just two narrow bands. As the flow evolves, interactions among Fourier modes redistribute energy across the spectrum. In an inviscid, spectrally truncated system, both total energy and enstrophy remain fixed. How close does a single trajectory come to the equilibrium predicted by these two constraints?</p>
+<p>The canonical theory predicts a flat normalized pseudoenergy spectrum [1, 2]. Fixing both invariants exactly yields a small, scale-dependent correction [3]. The three experiments below test whether this correction is visible in a long time average.</p>
+<h2>From the flow to the spectrum</h2>
+<p>On the periodic square [0, 2π)², retain only modes with 0 &lt; |<b>k</b>| ≤ K. The projection P<sub>K</sub> removes all other modes after each nonlinear interaction.</p>
+<div class="eq">∂<sub>t</sub>ζ + P<sub>K</sub> J(ψ, ζ) + β ∂<sub>x</sub>ψ = 0, &nbsp; ζ = ∇²ψ</div>
+<p>Here J(ψ, ζ) = ψ<sub>x</sub>ζ<sub>y</sub> − ψ<sub>y</sub>ζ<sub>x</sub>. The β term rotates each Fourier coefficient at rate βk<sub>x</sub>/|<b>k</b>|². It preserves the two invariants but can change how the flow approaches equilibrium.</p>
+<p>Count each conjugate pair once. For the N independent modes define s<sub>j</sub> = |ζ̂<sub>j</sub>|² and a<sub>j</sub> = |<b>k</b><sub>j</sub>|<sup>−2</sup>. The constraints are</p>
+<div class="eq">Z₀ = ∑ s<sub>j</sub>, &nbsp;&nbsp; E₀ = ∑ a<sub>j</sub>s<sub>j</sub>.</div>
+<h2>First-order correction</h2>
+<p>The microcanonical density is proportional to δ(Z − Z₀) δ(E − E₀). Expressing both delta functions as inverse Laplace integrals and integrating over the nonnegative intensities gives the exponent</p>
+<div class="eq">S = αZ₀ + μE₀ − ∑ ln(α + μa<sub>j</sub>).</div>
+<p>Setting both derivatives to zero gives the canonical means ⟨s<sub>j</sub>⟩ = 1/(α + μa<sub>j</sub>) whose sums satisfy the two constraints. With λ = μ/α, define the normalized pseudoenergy</p>
+<div class="eq">w<sub>j</sub> = (1 + λa<sub>j</sub>)s<sub>j</sub> / (Z₀ + λE₀).</div>
+<p>At the saddle, N⟨w<sub>j</sub>⟩ = 1. Expanding the observable to second order and retaining its coupling to the cubic term of S gives the first correction. Pure exponent terms cancel between numerator and denominator [3, Eqs. 37–43]. Write b<sub>j</sub> = 1/(|<b>k</b><sub>j</sub>|² + λ), q<sub>j</sub> = b<sub>j</sub> − ∑ b<sub>i</sub>/N and S<sub>n</sub> = ∑ q<sub>i</sub><sup>n</sup>.</p>
+<div class="eq">N⟨w<sub>j</sub>⟩<sup>(1)</sup> = 1 + 1/N − q<sub>j</sub>²/S₂ + S₃ q<sub>j</sub>/S₂²</div>
+<p>The correction sums to zero because ∑ q<sub>j</sub> = 0 and ∑ q<sub>j</sub>² = S₂. The largest departures can occur at low wavenumbers, where strong energy condensation also makes the expansion less reliable.</p>
+<h2>Numerical experiments</h2>
+<p>Choose low, medium or high energy (E₀ = 0.55, 0.95 or 2.079149). Each run starts at Z₀ = 22.75, K = 10 and β = 0 with 158 independent modes. Compare the two predictions with the DNS mean from t = 200 to 5000, then vary β at fixed initial conditions.</p>
+<a class="go" href="qg-simulation.html">Launch numerical simulation &nbsp; →</a>
+<h2>References</h2><ol>
+<li>R. H. Kraichnan, “Statistical dynamics of two-dimensional flow,” <i>J. Fluid Mech.</i> <b>67</b>, 155 (1975).</li>
+<li>R. Salmon, G. Holloway and M. C. Hendershott, “The equilibrium statistical mechanics of simple quasi-geostrophic models,” <i>J. Fluid Mech.</i> <b>75</b>, 691 (1976).</li>
+<li>Y. Xue, “The Equilibrium Spectra of Truncated Quasi-Geostrophic Turbulence: The Insight from Microcanonical Ensembles,” Fudan University, course manuscript (2026).</li></ol></main><footer>© 2026 Python-GFDLab</footer></body></html>
