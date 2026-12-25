@@ -343,7 +343,7 @@ function chart(){
  c.textAlign='center';if(log){for(let d of [1,2,5,10,20,50,100,200,400])if(d<=options.K**2)c.fillText(d,X(d),h-19)}else for(let k=1;k<=options.K;k++)if(k===1||k%(options.K/5)===0)c.fillText(k,X(k*k),h-19);
  c.fillText(log?'Squared wavenumber |k|²':'Wavenumber |k|',w/2,h-2);c.fillText('N × w',28,12);
  c.save();c.beginPath();c.rect(42,18,w-51,h-53);c.clip();
- for(let i of [2,1,0]){let v=series[i];if(!v)continue;c.strokeStyle=c.fillStyle='#000';c.lineWidth=i===1?1.8:1.1;c.setLineDash(i===2?[6,3]:[]);c.beginPath();v.forEach((q,j)=>c.lineTo(X(radii[j]),Y(q)));if(i)c.stroke();if(i===0) v.forEach((q,j)=>{c.beginPath();c.arc(X(radii[j]),Y(q),2.8,0,2*pi);c.fillStyle='#fff';c.fill();c.stroke()})}
+ for(let i of [2,1,0]){let v=series[i];if(!v)continue;c.strokeStyle=c.fillStyle=['#2166AC','#D62728','#000000'][i];;c.lineWidth=i===1?1.8:1.1;c.setLineDash(i===2?[6,3]:[]);c.beginPath();v.forEach((q,j)=>c.lineTo(X(radii[j]),Y(q)));if(i)c.stroke();if(i===0) v.forEach((q,j)=>{c.beginPath();c.arc(X(radii[j]),Y(q),2.8,0,2*pi);c.fillStyle='#fff';c.fill();c.stroke()})}
  c.restore();$('lab').textContent=late&&y?'DNS 200–'+frame.meanEnd.toFixed(1):late?'DNS mean':'DNS';
  $('note').textContent=!first?'Equilibrium curves appear after computation.':late&&!y?'DNS mean appears after t = 200.':'Only values near equilibrium are shown.'
 }
