@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -6,7 +7,7 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>Equatorial Waves | Python-GFDLab</title>
+    <title>Equatorial Wave Trapping | Python-GFDLab</title>
 
     <style>
         body {
@@ -56,31 +57,14 @@
             padding: 25px;
             font-size: 14px;
         }
+    .go{display:inline-block;background:#176b99;color:white;padding:10px 20px;border-radius:5px;margin:10px 0}
     </style>
-
-
-        <!-- MathJax for mathematical equations -->
-
-    <script>
-        window.MathJax = {
-            tex: {
-                inlineMath: [['\\(', '\\)']],
-                displayMath: [['\\[', '\\]']]
-            }
-        };
-    </script>
-    
-    <script
-        id="MathJax-script"
-        async
-        src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
-    </script>
 </head>
 
 <body>
 
     <header>
-        <h1>Equatorial Waves</h1>
+        <h1>Equatorial Wave Trapping</h1>
         <p>Python-GFDLab</p>
     </header>
 
@@ -89,156 +73,15 @@
         <!-- Back to homepage -->
 
         <p>
-            <a href="../index.html">
+            <a href="https://fddxxueyj.github.io/GFDLab/">
                 ← Back to home
             </a>
         </p>
 
-        <!-- Introduction -->
-
-        <section>
-            <h2>Theories</h2>
-
-            <p> 
-                This page introduces the theories of equatorial waves and their applications in ENSO dynamics. 
-            </p>
-
-            <p>
-                The framework of equatorial waves was proposed by Taroh Matsuno in 1966 on his intergenerational paper
-                'Quasi-Geostrophic Motions in the Equatorial Area'. Considering the linearized shallow water equation:
-            </p>
-
-            \[
-            \frac{\partial u}{\partial t} -fv + g\frac{\partial h}{\partial x} = 0,
-            \]
-
-            \[
-            \frac{\partial v}{\partial t} +fu + g\frac{\partial h}{\partial y} = 0,
-            \]
-
-            \[
-            \frac{\partial h}{\partial t} + H \left(\frac{\partial u}{\partial x} + \frac{\partial v}{\partial y}\right) = 0
-            \]
-
-            <p>
-                Transform it into the non-dimentional form by taking the time scale \( [T] = \sqrt{1/c\beta}\) and the
-                length scale \( [L] = \sqrt{c/\beta}\), 
-            </p>
-            
-            \[
-            \frac{\partial u}{\partial t} -v + \frac{\partial \phi}{\partial x} = 0
-            \]
-
-            \[
-            \frac{\partial v}{\partial t} +u + \frac{\partial \phi}{\partial y} = 0
-            \]
-
-            \[
-            \frac{\partial \phi}{\partial t} + \frac{\partial u}{\partial x} + \frac{\partial v}{\partial y} = 0
-            \]
-
-            <p>
-                ,where \(\phi\) is the non-dimentional geopotential height. Assuming all the quantities have the factor 
-                \( \exp{i \omega t + i k x}\), the PDE reduced to an ODE:
-            </p>
-
-            \[
-            \frac{d^2 \hat v}{dy^2} + \left(\omega^2 - k^2 + \frac{k}{\omega} - y^2\right) v = 0,
-            \]
-            
-            <p>
-                with the boundary condition \( v \to 0 \) at \( y \to \infty \). Obviously, \(\hat v = 0\) is the trivial solution for the ODE 
-                and thus we should return to the original PDE to seek the corresponding solutions for \(u\) and \(\phi\),
-            </p>
-
-            \[
-            i\omega u + ik\phi = 0,
-            \]
-            \[
-            yu+\frac{d\phi}{dy} = 0,
-            \]
-            \[
-            i\omega\phi + iku = 0.
-            \]
-
-            <p>
-                The dispersion relation is \((\omega+k)(\omega-k)=0\). To satisfy the boundary condition which all the quantities should converge to 
-                zero at \(y \to \infty \), only \(\omega = -k \) is reserved. The phase speed is negative, which means that the wave propagate to the 
-                east, since we assume the wave solution in the form of \( \exp{i \omega t + i k x}\), instead of \( \exp{i \omega t - i k x}\). 
-            </p>
-                
-
-            <p>
-                If \(v\) is not equal to zero anywhere, it is an eigenvalue problem, just the same
-                as the Shrödinger equation with the Hamitonian \( \hat H = \frac{\hat p ^2}{2m} + \frac{1}{2} m \omega^2 \hat x^2\), 
-                i.e. the harmonic oscillator. The above ODE and the corresponding can be satisfied only when the following relationship holds,
-            </p>
-
-            \[
-            \omega^2 - k^2 + \frac{k}{\omega} = 2n + 1 (n = 0, \ 1, \ 2, ...).
-            \]
-
-
-
-            
-        </section>
-
-        <!-- Numerical Simulations -->
-
-        <section>
-            <h2>Experiments</h2>
-
-            <p>
-                Simulation results will be added here.
-            </p>
-
-            <figure>
-            <img
-                src="../assets/images/equatorial_waves.gif"
-                alt="Simulation of equatorial waves excited by a westerly wind burst"
-                width="100%"
-            >
-        
-            <figcaption>
-                Evolution of equatorial waves excited by a westerly wind burst.
-            </figcaption>
-        </figure>
-            
-        </section>
-
-        <!-- Python Code -->
-
-        <section>
-            <h2>Python Code</h2>
-
-            <p>
-                The associated Python code will be
-                available on GitHub.
-            </p>
-
-            <a href="../codes/equatorial_waves_WWB.py"
-               download
-               class="download-button">
-                Download Python Code
-            </a>
-        </section>
-
-        <!-- Reference -->
-
-        <section>
-            <h2>Reference</h2>
-
-            <p>
-
-            </p>
-        </section>
-        
-
+        <article id="theory">
+            <!-- Theory -->
+        </article>
+        <a class="go" href="equatorial-simulation.html">Launch numerical simulation &nbsp; →</a>
+        <!-- References -->
     </main>
-
-    <footer>
-        © 2026 Python-GFDLab
-    </footer>
-
-</body>
-</html>
+    <footer>© 2026 Python-GFDLab</footer></body></html>
