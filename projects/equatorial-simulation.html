@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Equatorial Wave Simulation | Python-GFDLab</title>
+
+    <style>
+        *{box-sizing:border-box}
+        body{background:white;color:black;font:14px Verdana,Arial,sans-serif;margin:0;accent-color:black}
+        .shell{display:grid;grid-template-columns:304px minmax(0,1fr);gap:clamp(30px,4vw,76px);max-width:1640px;margin:auto;padding:30px 3vw}
+        aside,main,.card,fieldset,label{min-width:0}
+        a,summary,button{color:black;cursor:pointer;text-underline-offset:3px}
+        a,summary,small,#msg,#note,.scale,.legend,#drift{font-size:12px}
+        h1{font-size:21px;margin:18px 0}
+        h3{font-size:1.17em;margin:0 0 10px}
+        p{line-height:1.45}
+        fieldset{border:none;margin:0;padding:0}
+        input,select,button{font:inherit;background:white;color:black;border:none;border-radius:0;padding:5px 0}
+        input,select{width:100%;border-bottom:1px solid #aaa;font-size:13px}
+        button{text-decoration:underline}
+        button:disabled{color:#888;text-decoration:none;cursor:default}
+        button:hover:enabled,a:hover,summary:hover{text-decoration-thickness:2px}
+        :focus-visible{outline:1px solid black;outline-offset:3px}
+        .row{display:flex;align-items:end;flex-wrap:wrap;gap:12px 20px}
+        label{display:block;font-size:12px}
+        fieldset .row,.stats,#bins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;margin-bottom:24px}
+        #clear{text-align:left;font-size:13px}
+        .stats{margin:20px 0 10px;gap:6px 14px;font-size:12px}
+        .stats b{display:block;margin-top:3px;font-weight:normal;font-size:14px}
+        #msg,#error,details{margin:12px 0}
+        #error{font-weight:bold}
+        #bins{grid-template-columns:repeat(3,1fr);margin-top:12px}
+        canvas{display:block;width:100%}
+        #edit{height:132px;touch-action:none;cursor:crosshair;margin-top:6px}
+        #clock{margin-left:auto;font-variant-numeric:tabular-nums}
+        main{padding-top:29px}
+        main>.row{align-items:center}
+        #start{font-weight:bold}
+        progress{display:block;width:100%;appearance:none;border:0;height:2px;margin:12px 0 32px;background:#ddd}
+        progress::-webkit-progress-bar{background:#ddd}
+        progress::-webkit-progress-value{background:black}
+        progress::-moz-progress-bar{background:black}
+        .views{display:grid;grid-template-columns:1fr 1.06fr;gap:3vw}
+        #field{aspect-ratio:1;margin-top:18px}
+        .bar{background:linear-gradient(to right,#18499c 0%,#fff 50%,#b62236 100%);border:1px solid #ccc;height:8px;margin:12px 0 4px}
+        .scale,.legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+        .scale{justify-content:space-between;margin-bottom:8px}
+        .legend span:before{content:"";display:inline-block;width:20px;margin:0 6px 3px 0;border-top:2px solid black}
+        .legend span:last-child:before{border-top:1px dashed black}
+        .legend #lab:before{width:6px;height:6px;border-radius:50%;border:1px solid black;margin-bottom:0}
+        #chart{height:clamp(250px,23vw,420px);margin:12px 0 20px}
+        .card .row{gap:14px;margin-bottom:10px}
+        .card label{flex:1 1 125px}
+        #drift{margin:24px 0 6px}
+        #download,#helpButton{font-size:12px}
+        #helpButton{margin-left:18px}
+        @media(max-width:1120px){.views{grid-template-columns:1fr;gap:32px}.views .card{max-width:560px}}
+        @media(max-width:740px){.shell{display:block;padding:20px}main{padding-top:18px}#clock{margin:0;width:100%}.views .card{max-width:none}}
+        a,summary,button:enabled,select:enabled{color:#0645cd;cursor:pointer}
+        .scale{display:grid;grid-template-columns:1fr auto 1fr;font-variant-numeric:tabular-nums}
+        #pos{text-align:right}
+        .shell{grid-template-columns:270px minmax(0,1fr)}
+        main{padding-top:28px}
+        #field{aspect-ratio:auto;height:clamp(235px,26vw,495px);margin:0}
+        #time{padding:0;margin:12px 0 22px;accent-color:#0645cd;cursor:pointer}
+        #plots{display:grid;grid-template-columns:232px minmax(0,1fr);gap:24px;margin:22px 0 12px}
+        #plots canvas{height:215px}
+        #plots #phase{width:222px;max-width:100%}
+        #plots section:first-child h3{display:flex;align-items:center;height:28px;margin:0}
+        .readouts{padding-top:6px}#plots #drift{display:grid;gap:18px;font-size:13px;margin:26px 0}
+        #plots section{min-width:0}
+        #plots h3{font-size:14px;margin-bottom:3px}
+        #view{width:auto;margin-left:auto}
+        input[type=checkbox]{width:auto;accent-color:#0645cd}
+        .legend label{cursor:pointer;display:flex;align-items:center;gap:4px}
+        .legend i{width:21px;border-top:2px solid #111}
+        .legend .dns{border-color:#0063d4}
+        .legend .turn{border-top:1px dashed #b33342}
+        .bar,.scale{margin-left:40px;margin-right:16px}
+        .bar{margin-top:2px}
+        #drift{display:flex;gap:8px 24px;flex-wrap:wrap;margin:14px 0;font-variant-numeric:tabular-nums}
+        #error{color:#a32}
+        details{font-size:12px}
+        @media(max-width:900px){#plots{grid-template-columns:1fr}.shell{grid-template-columns:224px minmax(0,1fr)}}
+        @media(max-width:740px){.shell{display:flex;flex-direction:column;gap:10px}aside{display:contents}main{order:1;padding:0}aside>*{order:2}aside>a,aside>h1{order:0}h1{margin:5px 0}#field{height:210px}#view{margin-left:0}.stats{margin:0}}
+      #interval::before{display:none}#error{line-height:1.45}
+          #controls :disabled{color:#252525;opacity:1;-webkit-text-fill-color:#252525}
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <aside>
+        <a href="equatorial-waves.html">← Theory &amp; references</a>
+        <h1>Equatorial Wave Trapping</h1>
+        <fieldset id="controls">
+          <div class="row">
+            <label style="grid-column:1/-1"
+              >Experiment<select id="preset">
+                <option>Default</option>
+                <option>Custom</option>
+              </select></label
+            >
+            <label>c (m/s)<input id="c" type="number" min="0.5" max="5" value="2.5" /></label>
+            <label
+              >β (10⁻¹¹ m⁻¹ s⁻¹)<input id="b" type="number" min="0" max="6" value="2.29"
+            /></label>
+          </div>
+          <h3>Initial wave packet</h3>
+          <div class="row">
+            <label
+              >Longitude (°E)<input id="x" type="number" min="120" max="280" value="150"
+            /></label>
+            <label>Latitude (°N)<input id="y" type="number" min="-24" max="24" value="0" /></label>
+            <label
+              >k₀ (rad/1000 km)<input id="k" type="number" min="-35" max="35" value="24"
+            /></label>
+            <label
+              >ℓ₀ (rad/1000 km)<input id="l" type="number" min="-20" max="20" value="8"
+            /></label>
+            <label>σₓ (km)<input id="sx" type="number" min="150" max="2000" value="2000" /></label>
+            <label>σᵧ (km)<input id="sy" type="number" min="150" max="1000" value="500" /></label>
+          </div>
+          <h3>Numerics</h3>
+          <div class="row">
+            <label
+              >Grid (x × y)<select id="n">
+                <option value="128">128 × 81</option>
+                <option value="256">256 × 161</option>
+                <option value="512">512 × 321</option>
+                <option value="1024" selected>1024 × 321</option>
+              </select></label
+            >
+            <label
+              >Δt (minutes)<select id="dt">
+                <option>60</option>
+                <option>45</option>
+                <option>30</option>
+                <option selected>15</option>
+                <option>5</option>
+              </select></label
+            >
+            <label style="grid-column:1/-1"
+              >Duration (days)<input id="days" type="number" min="1" max="730" value="160.7"
+            /></label>
+          </div>
+        </fieldset>
+        <div class="row">
+          <button id="reset">Reset defaults</button><button id="rewind">Rewind</button>
+        </div>
+        <div id="error" role="alert"></div>
+        <div class="stats">
+          <span>Length L<b id="length"></b></span><span>Ray period T<b id="period"></b></span
+          ><span>Turning latitude<b id="turning"></b></span
+          ><span>Frequency ω (s⁻¹)<b id="freq"></b></span>
+        </div>
+        <details id="help">
+          <summary>Controls &amp; methods · H</summary>
+          <p>
+            Choose Custom to edit parameters. Default restores the two-period experiment. P starts or pauses. R rewinds. Drag the slider to inspect computed frames. Editing a
+            parameter starts a fresh experiment. Export includes all computed samples.
+          </p>
+          <p>
+            The equatorial β plane spans 120°E–80°W and 30°S–30°N. Longitude inputs use 120–280°E.
+            Negative latitude is south. Changing β leaves the basin, carrier and envelope fixed. At
+            β = 0 the ray is straight. The DNS has rigid north and south walls. The ray ignores
+            them.
+          </p>
+          <p>
+            East and west are periodic. The map shows a moving interval of at most 95% of one ray
+            crossing, split at the seam. CSV positions are unwrapped eastward distances from 120°E
+            and northward distances from the equator. Phase space retains the full history.
+          </p>
+          <p>
+            The idealized model has uniform equivalent depth and no
+            background currents.
+          </p>
+          <p>
+            The real part of a complex Gaussian packet with local positive-frequency polarization
+            drives the unforced linear shallow-water equations. Its height scale is 0.01 H₀, with g
+            = 9.81 m/s² and H₀ = c²/g. The fixed color limits clip larger values.
+          </p>
+          <p>
+            Fourier modes in x, fourth-order centered differences in y with even u, h and odd v
+            reflection, and RK4. The last step to each output is shortened as needed. Refine the
+            grid and halve Δt to check convergence.
+          </p>
+          <p>
+            Black curves show the high-frequency Hamiltonian ray. Blue curves track the real-field
+            energy centroid and the complex packet’s mean ℓ from Im(q* ∂ᵧq). The periodic x
+            coordinate is unwrapped around the preceding centroid. Very broad or split packets can
+            make that center ambiguous.
+          </p>
+          <p>
+            Energy density is (u² + v² + g h²/H₀)/2. Widths are energy-weighted standard deviations.
+            The ray ensemble samples the Gaussian envelope and its spectral spread by five-point
+            Gauss–Hermite quadrature in each variable. Its unbounded rays omit wall reflections and
+            mode conversion.
+          </p>
+        </details>
+      </aside>
+      <main>
+        <div class="row">
+          <button id="start" disabled>Start simulation</button
+          ><button id="pause" disabled>Pause</button><button id="replay" disabled>Replay</button
+          ><span id="clock"></span>
+        </div>
+        <input id="time" aria-label="Simulation frame" type="range" min="0" max="180" value="0" />
+        <div class="row">
+          <h3 style="margin:0">Equatorial Pacific · DNS</h3>
+          <select id="view" aria-label="Displayed field">
+            <option>Height h (mm)</option>
+            <option>Zonal velocity u (cm/s)</option>
+            <option>Meridional velocity v (cm/s)</option>
+            <option>Energy density (m²/s²)</option>
+          </select>
+        </div>
+        <canvas id="field" aria-label="Wave field in longitude and latitude"></canvas>
+        <div class="bar"></div>
+        <div class="scale">
+          <span id="neg"></span><span id="zero">0</span><span id="pos"></span>
+        </div>
+        <div class="legend">
+          <label><input type="checkbox" id="ray" checked /><i></i>Hamiltonian ray</label
+          ><label><input type="checkbox" id="dns" checked /><i class="dns"></i>DNS centroid</label
+          ><label
+            ><input type="checkbox" id="turn" checked /><i class="turn"></i>Turning latitudes</label
+          >
+        </div>
+        <div class="legend" style="margin-top:8px">
+          <span id="interval"></span>
+        </div>
+        <div id="plots">
+          <section>
+            <h3>Phase space</h3>
+            <canvas id="phase" aria-label="Meridional wavenumber against latitude"></canvas>
+          </section>
+          <section class="readouts">
+            <h3>Diagnostics</h3>
+            <div id="drift"></div>
+            <button id="download">Export CSV</button><button id="helpButton">Help · H</button>
+          </section>
+        </div>
+      </main>
+    </div>
+    <script type="text/plain" id="engine">
+      "use strict";
+
+      const { PI, cos, sin, hypot, exp, sqrt } = Math,
+        tau = 2 * PI,
+        allocate = (n) => new Float64Array(n);
+      let advanceFrame;
+      onmessage = ({ data: p }) => {
+        if (p) advanceFrame = createSolver(p);
+        advanceFrame();
+      };
+      function createSolver({
+        n: nx,
+        m: ny,
+        x: x0,
+        y: y0,
+        k: k0,
+        l: ell0,
+        sx: sigmaX,
+        sy: sigmaY,
+        dt,
+        width,
+        halfHeight,
+        beta,
+        c,
+        duration,
+      }) {
+        const gridSpacingY = (2 * halfHeight) / (ny - 1),
+          omega = hypot(c * k0, c * ell0, beta * y0),
+          waveNumberSquared = k0 * k0 + ell0 * ell0;
+        // Distances in metres, time in seconds. State amplitudes are relative to 0.01 c.
+        // Complex Fourier coefficients of the periodized wave packet.
+        const modes = [];
+        for (let a = 1 - nx / 2; a < nx / 2; a++) {
+          let kx = (tau * a) / width,
+            amplitude = ((sigmaX * sqrt(tau)) / width) * exp(-0.5 * ((kx - k0) * sigmaX) ** 2);
+          if (amplitude > 1e-11)
+            modes.push({
+              K: kx,
+              A: amplitude,
+              j: (a + nx) % nx,
+            });
+        }
+        // State blocks are gh/c, u, v. Each latitude stores interleaved real and imaginary parts.
+        const modeCount = modes.length,
+          rowStride = 2 * modeCount,
+          fieldStride = rowStride * ny,
+          stateSize = 3 * fieldStride;
+        const state = allocate(stateSize),
+          stageState = allocate(stateSize),
+          tendency = allocate(stateSize),
+          weightedSum = allocate(stateSize);
+        const polarization = [
+          [1, 0],
+          [(omega * k0) / c / waveNumberSquared, (beta * y0 * ell0) / c / waveNumberSquared],
+          [(omega * ell0) / c / waveNumberSquared, (-beta * y0 * k0) / c / waveNumberSquared],
+        ];
+        for (let j = 0; j < ny; j++) {
+          let z = j * gridSpacingY - halfHeight - y0;
+          modes.forEach(({ K: kx, A: amplitude }, a) => {
+            let envelope = amplitude * exp(-0.5 * (z / sigmaY) ** 2),
+              realPart = envelope * cos(ell0 * z - kx * x0),
+              imagPart = envelope * sin(ell0 * z - kx * x0);
+            polarization.forEach(([re, im], b) => {
+              let i = j * rowStride + 2 * a + b * fieldStride;
+              if (b === 2 && (j === 0 || j === ny - 1)) return;
+              state[i] = realPart * re - imagPart * im;
+              state[i + 1] = imagPart * re + realPart * im;
+            });
+          });
+        }
+        // Rows for centered first derivatives with reflected ghost values.
+        const stencil = Array.from(
+          {
+            length: ny,
+          },
+          (_, j) =>
+            [-2, -1, 1, 2].map((d) => {
+              let a = j + d,
+                b = a < 0 ? -a : a >= ny ? 2 * ny - 2 - a : a;
+              return [b * rowStride, a === b ? 1 : -1];
+            }),
+        );
+        const signedK = allocate(rowStride);
+        for (let a = 0; a < rowStride; a++) signedK[a] = c * (a % 2 ? -1 : 1) * modes[a >> 1].K;
+        // In Fourier space, -∂x swaps each real/imaginary pair and applies opposite signs.
+        function computeTendencies(fields) {
+          for (let j = 0; j < ny; j++) {
+            let coriolis = beta * (j * gridSpacingY - halfHeight),
+              [[minus2, signM2], [minus1, signM1], [plus1, signP1], [plus2, signP2]] = stencil[j],
+              wall = !j || j === ny - 1;
+            for (let t = 0; t < rowStride; t++) {
+              let offset = j * rowStride + t,
+                pairedIndex = offset ^ 1;
+              tendency[offset] =
+                signedK[t] * fields[pairedIndex + fieldStride] -
+                (signM2 * fields[minus2 + t + 2 * fieldStride] -
+                  8 * signM1 * fields[minus1 + t + 2 * fieldStride] +
+                  8 * signP1 * fields[plus1 + t + 2 * fieldStride] -
+                  signP2 * fields[plus2 + t + 2 * fieldStride]) /
+                  ((12 * gridSpacingY) / c);
+              tendency[offset + fieldStride] =
+                signedK[t] * fields[pairedIndex] + coriolis * fields[offset + 2 * fieldStride];
+              tendency[offset + 2 * fieldStride] = wall
+                ? 0
+                : -coriolis * fields[offset + fieldStride] -
+                  (fields[minus2 + t] -
+                    8 * fields[minus1 + t] +
+                    8 * fields[plus1 + t] -
+                    fields[plus2 + t]) /
+                    ((12 * gridSpacingY) / c);
+            }
+          }
+        }
+        // Accumulate the RK4 weights 1, 2, 2, 1 without storing four copies of the state.
+        function rk4Step(stepSize) {
+          for (let stage = 0; stage < 4; stage++) {
+            computeTendencies(stage ? stageState : state);
+            for (let i = 0; i < stateSize; i++) {
+              if (!stage) weightedSum[i] = tendency[i];
+              else weightedSum[i] += (stage === 3 ? 1 : 2) * tendency[i];
+              if (stage === 3) state[i] += (stepSize * weightedSum[i]) / 6;
+              else stageState[i] = state[i] + (stage === 2 ? stepSize : stepSize / 2) * tendency[i];
+            }
+          }
+        }
+        // Inverse FFT, unnormalized Fourier series.
+        const bitReversed = Array.from(
+          {
+            length: nx,
+          },
+          (_, i) => parseInt(i.toString(2).padStart(Math.log2(nx), "0").split("").reverse().join(""), 2),
+        );
+        const cosTable = allocate(nx),
+          sinTable = allocate(nx),
+          real = allocate(nx),
+          imag = allocate(nx);
+        for (let i = 0; i < nx; i++) {
+          cosTable[i] = cos((tau * i) / nx);
+          sinTable[i] = sin((tau * i) / nx);
+        }
+        function inverseFFT(offset) {
+          real.fill(0);
+          imag.fill(0);
+          for (let a = 0; a < modeCount; a++) {
+            let j = bitReversed[modes[a].j];
+            real[j] = state[offset + 2 * a];
+            imag[j] = state[offset + 2 * a + 1];
+          }
+          for (let d = 1; d < nx; d *= 2)
+            for (let i = 0; i < nx; i += 2 * d)
+              for (let j = i; j < i + d; j++) {
+                let o = j + d,
+                  t = ((j - i) * nx) / (2 * d),
+                  u = cosTable[t] * real[o] - sinTable[t] * imag[o],
+                  v = sinTable[t] * real[o] + cosTable[t] * imag[o];
+                real[o] = real[j] - u;
+                imag[o] = imag[j] - v;
+                real[j] += u;
+                imag[j] += v;
+              }
+        }
+        const physicalRow = allocate(3 * nx),
+          energyWeights = allocate(nx * ny);
+        let previousX = x0,
+          time = 0,
+          frame = 0,
+          initialEnergy;
+        return function advanceFrame() {
+          let target = (duration * frame) / 180;
+          while (target - time > 1e-8) {
+            let d = Math.min(dt, target - time);
+            rk4Step(d);
+            time += d;
+          }
+          sampleField();
+          frame++;
+        };
+        function sampleField() {
+          let pixels = new Uint8ClampedArray(nx * ny * 4),
+            totalEnergy = 0,
+            centerX = 0,
+            centerY = 0,
+            phaseGradient = 0,
+            normSquared = 0;
+          for (let j = 0; j < ny; j++) {
+            let latitude = j * gridSpacingY - halfHeight,
+              quadratureWeight = !j || j === ny - 1 ? 0.5 : 1;
+            for (let b = 0; b < 3; b++) {
+              let rowOffset = j * rowStride + b * fieldStride;
+              inverseFFT(rowOffset);
+              physicalRow.set(real, b * nx);
+              const [[minus2], [minus1], [plus1], [plus2]] = stencil[j];
+              // Mean meridional wavenumber uses Im(q* ∂y q) from the complex field.
+              if (quadratureWeight === 1)
+                for (let a = 0; a < rowStride; a++) {
+                  let i = rowOffset + a,
+                    modeOffset = b * fieldStride + a;
+                  let gradientY =
+                    (state[modeOffset + minus2] -
+                      8 * state[modeOffset + minus1] +
+                      8 * state[modeOffset + plus1] -
+                      state[modeOffset + plus2]) /
+                    (12 * gridSpacingY);
+                  phaseGradient += (a % 2 ? 1 : -1) * state[i ^ 1] * gradientY;
+                  normSquared += state[i] * state[i];
+                }
+            }
+            for (let i = 0; i < nx; i++) {
+              let cell = j * nx + i,
+                height = physicalRow[i],
+                u = physicalRow[i + nx],
+                v = physicalRow[i + 2 * nx],
+                energy = 0.5 * (height * height + u * u + v * v),
+                pixel = 4 * ((ny - 1 - j) * nx + i);
+              pixels[pixel] = 128 + 127 * height;
+              pixels[pixel + 1] = 128 + 127 * u;
+              pixels[pixel + 2] = 128 + 127 * v;
+              pixels[pixel + 3] = 255 * energy;
+              // Unwrap around the previous centroid before taking the energy-weighted mean.
+              let unwrappedX = (i * width) / nx;
+              unwrappedX += width * Math.round((previousX - unwrappedX) / width);
+              energyWeights[cell] = energy * quadratureWeight;
+              totalEnergy += energy * quadratureWeight;
+              centerX += unwrappedX * energy * quadratureWeight;
+              centerY += latitude * energy * quadratureWeight;
+            }
+          }
+          centerX /= totalEnergy;
+          centerY /= totalEnergy;
+          previousX = centerX;
+          let varianceX = 0,
+            varianceY = 0;
+          for (let j = 0; j < ny; j++)
+            for (let i = 0; i < nx; i++) {
+              let xx = (i * width) / nx - centerX;
+              xx -= width * Math.round(xx / width);
+              varianceX += xx * xx * energyWeights[j * nx + i];
+              varianceY += (j * gridSpacingY - halfHeight - centerY) ** 2 * energyWeights[j * nx + i];
+            }
+          if (!frame) initialEnergy = totalEnergy;
+          postMessage(
+            {
+              frame,
+              t: time,
+              X: centerX,
+              Y: centerY,
+              ell: phaseGradient / normSquared,
+              drift: totalEnergy / initialEnergy - 1,
+              energy: (totalEnergy * gridSpacingY * width) / nx,
+              wx: sqrt(varianceX / totalEnergy),
+              wy: sqrt(varianceY / totalEnergy),
+              img: pixels,
+            },
+            [pixels.buffer],
+          );
+        }
+      }
+    </script>
+    <script>
+      "use strict";
+
+      const $ = (id) => document.getElementById(id),
+        { PI, sin, cos, hypot, sqrt } = Math,
+        blue = "#0063d4",
+        red = "#b33342",
+        black = "#151515";
+      const workerURL = URL.createObjectURL(
+        new Blob([$("engine").textContent], {
+          type: "text/javascript",
+        }),
+      );
+      let worker,
+        frames = [],
+        rayPath = [],
+        frameIndex = 0,
+        playing = false,
+        params,
+        waitingForFrame = false;
+      const degree = (6371000 * PI) / 180;
+      const west = 120,
+        east = 280,
+        latitudeLimit = 30;
+      const width = (east - west) * degree,
+        halfHeight = latitudeLimit * degree;
+      const parameterIds = ["c", "b", "x", "y", "k", "l", "sx", "sy", "n", "dt", "days"];
+      const defaults = Object.fromEntries(parameterIds.map(id => [id, $(id).value]));
+      function rayAt(time, y, k, ell) {
+        const { beta, c, x } = params;
+        const omega = hypot(c * k, c * ell, beta * y);
+        const travel = omega ? (c * time) / omega : 0;
+        const angle = beta * travel;
+        // The continuous β → 0 limit avoids division by zero.
+        const sineOverBeta = beta === 0 ? travel : sin(angle) / beta;
+        return {
+          X: x + c * k * travel,
+          Y: y * cos(angle) + c * ell * sineOverBeta,
+          ell: ell * cos(angle) - (beta * y * sin(angle)) / c,
+        };
+      }
+      const setText = (id, s) => ($(id).textContent = s);
+      function calculateRays() {
+        const { x: x0, y: y0, k: k0, l: ell0, sx: sigmaX, sy: sigmaY, duration } = params;
+        // Gaussian quadrature supplies the ensemble widths retained in the CSV export.
+        const nodes = [0, 1.35562618, -1.35562618, 2.85697001, -2.85697001],
+          weights = [8 / 15, 0.222075922, 0.222075922, 0.011257411, 0.011257411];
+        rayPath = Array.from(
+          {
+            length: 181,
+          },
+          (_, i) => {
+            const time = (i * duration) / 180;
+            const { X, Y, ell } = rayAt(time, y0, k0, ell0);
+            let meanX = 0,
+              meanY = 0,
+              secondMomentX = 0,
+              secondMomentY = 0;
+            for (let j = 0; j < 5; j++)
+              for (let m = 0; m < 5; m++)
+                for (let r = 0; r < 5; r++) {
+                  let sampleY = y0 + (nodes[j] * sigmaY) / Math.SQRT2,
+                    sampleK = k0 + nodes[m] / (sigmaX * Math.SQRT2),
+                    sampleEll = ell0 + nodes[r] / (sigmaY * Math.SQRT2),
+                    sample = rayAt(time, sampleY, sampleK, sampleEll);
+                  const weight = weights[j] * weights[m] * weights[r],
+                    rayX = sample.X - x0,
+                    rayY = sample.Y;
+                  meanX += weight * rayX;
+                  meanY += weight * rayY;
+                  secondMomentX += weight * rayX * rayX;
+                  secondMomentY += weight * rayY * rayY;
+                }
+            return {
+              t: time,
+              X,
+              Y,
+              ell,
+              wx: sqrt(Math.max(0, secondMomentX - meanX * meanX + (sigmaX * sigmaX) / 2)),
+              wy: sqrt(Math.max(0, secondMomentY - meanY * meanY)),
+            };
+          },
+        );
+      }
+      function updateControls() {
+        $("start").disabled = playing || !frames.length || frameIndex === 180;
+        $("pause").disabled = !playing;
+        $("replay").disabled = !frames.length || frameIndex === 0;
+        $("download").disabled = !frames.length;
+        $("time").disabled = !frames.length;
+        setText(
+          "start",
+          playing
+            ? "Running…"
+            : frameIndex === 180
+              ? "Complete"
+              : frameIndex
+                ? "Resume"
+                : "Start simulation",
+        );
+      }
+      function pause() {
+        playing = false;
+        updateControls();
+      }
+      function initializeExperiment() {
+        if (worker) worker.terminate();
+        frames = [];
+        frameIndex = 0;
+        waitingForFrame = false;
+        pause();
+        setText("error", "");
+        setText("interval", "");
+        $("time").value = 0;
+        for (let id of ["field", "phase"]) $(id).width = $(id).width;
+        for (let id of ["length", "period", "turning", "freq", "clock", "drift", "pos", "neg"])
+          setText(id, "");
+        for (let id of parameterIds)
+          if (!$(id).checkValidity()) {
+            setText(
+              "error",
+              $(id).parentElement.firstChild.textContent + " · " + $(id).validationMessage,
+            );
+            return;
+          }
+        params = Object.fromEntries(parameterIds.map((id) => [id, +$(id).value]));
+        const { c, b, n, days } = params;
+        const beta = b * 1e-11;
+        Object.assign(params, {
+          beta,
+          width,
+          halfHeight,
+          x: (params.x - west) * degree,
+          y: params.y * degree,
+          k: params.k / 1e6,
+          l: params.l / 1e6,
+          sx: params.sx * 1000,
+          sy: params.sy * 1000,
+          dt: params.dt * 60,
+          duration: days * 86400,
+          m: n === 1024 ? 321 : (n * 5) / 8 + 1,
+        });
+        const { k, l, y, dt, sx, sy, m } = params;
+        const omega = hypot(c * k, c * l, beta * y);
+        const dx = width / n,
+          dy = (2 * halfHeight) / (m - 1);
+        const maxRate = c * hypot(PI / dx, 1.38 / dy) + beta * halfHeight;
+        if (!hypot(k, l)) return setText("error", "Choose a nonzero carrier wave vector.");
+        if (Math.abs(y) + 3 * sy > halfHeight)
+          return setText("error", "Move the packet farther from the wall or reduce σᵧ.");
+        if (Math.abs(k) + 3 / sx >= PI / dx || Math.abs(l) + 3 / sy >= PI / dy)
+          return setText("error", "Refine the grid to resolve this packet.");
+        if (dt * maxRate > 2.78) return setText("error", "Reduce Δt for this grid and wave speed.");
+        params.R = beta ? hypot(y, (c * l) / beta) : Infinity;
+        params.crossing = k ? (width * omega) / (c * c * Math.abs(k)) : Infinity;
+        setText("length", beta ? Math.round(sqrt(c / beta) / 1000) + " km" : "∞");
+        setText("period", beta ? ((2 * PI * omega) / (beta * c * 86400)).toFixed(1) + " days" : "—");
+        setText("turning", beta ? "±" + (params.R / degree).toFixed(2) + "°" : "None");
+        setText("freq", omega.toExponential(3));
+        if (params.R >= halfHeight)
+          setText("error", "The free ray may leave the map. Only the DNS reflects at 30° N/S.");
+        calculateRays();
+        worker = new Worker(workerURL);
+        worker.onerror = (e) => {
+          pause();
+          setText("error", e.message);
+        };
+        worker.onmessage = ({ data: d }) => {
+          waitingForFrame = false;
+          let a = rayPath[d.frame];
+          d.err = hypot(a.X - d.X, a.Y - d.Y);
+          if (!Number.isFinite(d.err)) {
+            pause();
+            setText("error", "Integration failed. Reduce Δt.");
+            return;
+          }
+          frames.push(d);
+          if (!d.frame) {
+            updateControls();
+            renderFrame();
+          }
+        };
+        waitingForFrame = true;
+        worker.postMessage(params);
+      }
+      for (let id of parameterIds) {
+        if ($(id).type === "number") {
+          $(id).required = true;
+          $(id).step = "any";
+        }
+        $(id).onchange = initializeExperiment;
+      }
+      function setMode(custom) {
+        $("preset").selectedIndex = custom ? 1 : 0;
+        for (const id of parameterIds) {
+          $(id).disabled = !custom;
+          if (!custom) $(id).value = defaults[id];
+        }
+        if (!custom) initializeExperiment();
+      }
+      $("preset").onchange = () => setMode($("preset").selectedIndex === 1);
+      $("reset").onclick = () => {
+        $("view").selectedIndex = 0;
+        for (let id of ["turn", "dns", "ray"]) $(id).checked = true;
+        setMode(false);
+      };
+      function seek(i) {
+        frameIndex = Math.min(frames.length - 1, i);
+        if (frameIndex < 0) frameIndex = 0;
+        pause();
+        renderFrame();
+      }
+      $("time").oninput = (e) => seek(+e.target.value);
+      $("rewind").onclick = () => seek(0);
+      $("replay").onclick = () => {
+        seek(0);
+        startPlayback();
+      };
+      function startPlayback() {
+        if ($("start").disabled) return;
+        playing = true;
+        updateControls();
+        advancePlayback();
+      }
+      let timer;
+      function advancePlayback() {
+        clearTimeout(timer);
+        if (!playing) return;
+        if (frameIndex < frames.length - 1) {
+          frameIndex++;
+          renderFrame();
+          updateControls();
+        }
+        if (frameIndex === 180) {
+          pause();
+          return;
+        }
+        if (!waitingForFrame && frames.length < 181) {
+          waitingForFrame = true;
+          worker.postMessage(null);
+        }
+        timer = setTimeout(advancePlayback, playing && frameIndex === frames.length - 1 ? 32 : 45);
+      }
+      $("start").onclick = startPlayback;
+      $("pause").onclick = pause;
+      $("helpButton").onclick = () => {
+        $("help").open = true;
+        $("help").scrollIntoView();
+      };
+      document.onkeydown = (e) => {
+        if (e.target.matches("input,select") || e.ctrlKey || e.metaKey) return;
+        let k = e.key.toLowerCase();
+        if (k === "p") playing ? pause() : startPlayback();
+        if (k === "r") seek(0);
+        if (k === "h") $("helpButton").click();
+      };
+      const wrapLongitude = (lon) =>
+        west + (lon - west) - (east - west) * Math.floor((lon - west) / (east - west));
+      const longitudeLabel = (lon) =>
+        lon === 180 ? "180°" : lon < 180 ? lon + "°E" : +(360 - lon).toFixed(2) + "°W";
+      const latitudeLabel = (lat) => (lat === 0 ? "0°" : Math.abs(lat) + "°" + (lat > 0 ? "N" : "S"));
+      function createAxes(id, x0, x1, y0, y1, xlab, ylab, xt, yt) {
+        let el = $(id),
+          canvasWidth = el.clientWidth,
+          canvasHeight = el.clientHeight,
+          pixelRatio = devicePixelRatio || 1;
+        el.width = Math.round(canvasWidth * pixelRatio);
+        el.height = Math.round(canvasHeight * pixelRatio);
+        let context = el.getContext("2d");
+        context.scale(pixelRatio, pixelRatio);
+        const left = 40,
+          top = 16,
+          width = canvasWidth - left - 16,
+          height = canvasHeight - 49;
+        let toPixelX = (x) => left + (width * (x - x0)) / (x1 - x0),
+          toPixelY = (y) => top + (height * (y1 - y)) / (y1 - y0);
+        function line(historyFrames, color, weight = 1.6, dash = [], periodic = false) {
+          context.beginPath();
+          context.strokeStyle = color;
+          context.lineWidth = weight;
+          context.setLineDash(dash);
+          let prev;
+          for (let [x, y] of historyFrames) {
+            if (periodic) x = wrapLongitude(x);
+            if (prev === undefined || (periodic && Math.abs(x - prev) > (east - west) / 2))
+              context.moveTo(toPixelX(x), toPixelY(y));
+            else context.lineTo(toPixelX(x), toPixelY(y));
+            prev = x;
+          }
+          context.stroke();
+          context.setLineDash([]);
+        }
+        function dot(x, y, color, r = 4) {
+          context.beginPath();
+          context.arc(toPixelX(x), toPixelY(y), r, 0, PI * 2);
+          context.fillStyle = color;
+          context.fill();
+          context.strokeStyle = "white";
+          context.lineWidth = 1.3;
+          context.stroke();
+        }
+        context.font = "11px Verdana, sans-serif";
+        context.fillStyle = "#333";
+        context.textAlign = "center";
+        for (let x of xt) {
+          context.fillText(
+            id === "field" ? longitudeLabel(x) : +x.toFixed(2),
+            toPixelX(x),
+            canvasHeight - 17,
+          );
+          if (id !== "field")
+            line(
+              [
+                [x, y0],
+                [x, y1],
+              ],
+              "#e5e5e5",
+              0.8,
+            );
+        }
+        context.fillText(xlab, left + width / 2, canvasHeight - 2);
+        context.textAlign = "right";
+        for (let y of yt) {
+          context.fillText(
+            id === "field"
+              ? latitudeLabel(y)
+              : y && Math.abs(y) < 0.01
+                ? y.toExponential(0)
+                : +y.toFixed(2),
+            left - 6,
+            toPixelY(y) + 4,
+          );
+          if (id !== "field")
+            line(
+              [
+                [x0, y],
+                [x1, y],
+              ],
+              y ? "#e5e5e5" : "#bbb",
+              0.8,
+            );
+        }
+        context.textAlign = "left";
+        context.fillText(ylab, 3, 11);
+        context.save();
+        context.beginPath();
+        context.rect(left, top, width, height);
+        context.clip();
+        function end() {
+          context.restore();
+          context.lineWidth = 0.8;
+          context.strokeStyle = "#999";
+          context.strokeRect(left, top, width, height);
+        }
+        return {
+          g: context,
+          left,
+          top,
+          width,
+          height,
+          line,
+          dot,
+          end,
+        };
+      }
+      const bitmap = document.createElement("canvas");
+      function renderFrame() {
+        if (!frames.length) return;
+        let ray = rayPath[frameIndex],
+          dns = frames[frameIndex],
+          historyFrames = frames.slice(0, frameIndex + 1),
+          { days } = params;
+        $("time").value = frameIndex;
+        setText(
+          "clock",
+          "t = " + ((days * frameIndex) / 180).toFixed(2) + " / " + days.toFixed(2) + " days",
+        );
+        drawField(ray, dns, historyFrames);
+        drawPhaseSpace(ray, dns, historyFrames);
+        showDiagnostics(dns);
+      }
+      function drawField(ray, dns, historyFrames) {
+        const { n: nx, m: ny, R: turningLatitude, c } = params;
+        let channel = $("view").selectedIndex,
+          scaleLimit = [(10 * c * c) / 9.81, c, c, 0.0001 * c * c][channel],
+          fmt = (x) => +x.toPrecision(3);
+        setText("neg", channel === 3 ? "0" : "−" + fmt(scaleLimit));
+        setText("zero", channel === 3 ? fmt(scaleLimit / 2) : "0");
+        setText("pos", fmt(scaleLimit));
+        document.querySelector(".bar").style.background =
+          channel === 3 ? "linear-gradient(to right,white,#b62236)" : "";
+        const longitudeTicks =
+          $("field").clientWidth < 560
+            ? [120, 160, 200, 240, 280]
+            : [120, 140, 160, 180, 200, 220, 240, 260, 280];
+        const fieldAxes = createAxes(
+          "field",
+          west,
+          east,
+          -30,
+          30,
+          "",
+          "",
+          longitudeTicks,
+          [-30, -20, -10, 0, 10, 20, 30],
+        );
+        bitmap.width = nx + 1;
+        bitmap.height = ny;
+        let context = bitmap.getContext("2d"),
+          imageData = context.createImageData(nx + 1, ny),
+          pixels = imageData.data;
+        for (let j = 0; j < ny; j++)
+          for (let i = 0; i <= nx; i++) {
+            let offset = 4 * (j * (nx + 1) + i),
+              sample = dns.img[4 * (j * nx + (i % nx)) + channel],
+              normalized = channel === 3 ? sample / 255 : (sample - 128) / 127,
+              intensity = Math.abs(normalized);
+            pixels[offset] = 255 - intensity * (normalized > 0 ? 73 : 231);
+            pixels[offset + 1] = 255 - intensity * (normalized > 0 ? 221 : 182);
+            pixels[offset + 2] = 255 - intensity * (normalized > 0 ? 201 : 99);
+            pixels[offset + 3] = 255;
+          }
+        context.putImageData(imageData, 0, 0);
+        fieldAxes.g.imageSmoothingQuality = "high";
+        fieldAxes.g.drawImage(
+          bitmap,
+          0.5,
+          0.5,
+          nx,
+          ny - 1,
+          fieldAxes.left,
+          fieldAxes.top,
+          fieldAxes.width,
+          fieldAxes.height,
+        );
+        fieldAxes.line(
+          [
+            [west, 0],
+            [east, 0],
+          ],
+          "#888",
+          0.8,
+          [3, 4],
+        );
+        if ($("turn").checked && turningLatitude < halfHeight)
+          for (const y of [-turningLatitude, turningLatitude])
+            fieldAxes.line(
+              [
+                [west, y / degree],
+                [east, y / degree],
+              ],
+              red,
+              1,
+              [6, 5],
+            );
+
+        // A sliding time window keeps longitude single-valued along the ray.
+        const span = Math.min(params.duration, 0.95 * params.crossing);
+        const start = Math.max(0, Math.min(dns.t - span / 2, params.duration - span));
+        const stop = start + span;
+        const position = (d) => [west + d.X / degree, d.Y / degree];
+        const pointAt = (t) => rayAt(t, params.y, params.k, params.l);
+        const segment = Array.from({ length: 801 }, (_, i) => pointAt(start + (span * i) / 800));
+        setText(
+          "interval",
+          "Map tracks · days " + (start / 86400).toFixed(1) + "–" + (stop / 86400).toFixed(1),
+        );
+        function drawTrack(points, current, color, radius) {
+          fieldAxes.line(points.map(position), color, color === black ? 1.4 : 2, [], true);
+          const [lon, lat] = position(current);
+          fieldAxes.dot(wrapLongitude(lon), lat, color, radius);
+        }
+        if ($("ray").checked) drawTrack(segment, ray, black, 5);
+        if ($("dns").checked)
+          drawTrack(
+            historyFrames.filter((d) => d.t >= start),
+            dns,
+            blue,
+            3.5,
+          );
+        fieldAxes.end();
+      }
+      function drawPhaseSpace(ray, dns, historyFrames) {
+        const points = [...rayPath, ...historyFrames];
+        const latLimit = Math.max(
+          10,
+          Math.ceil(Math.max(...points.map((d) => Math.abs(d.Y / degree))) / 5) * 5,
+        );
+        const ellLimit = Math.max(
+          10,
+          Math.ceil(Math.max(...points.map((d) => Math.abs(d.ell * 1e6))) / 5) * 5,
+        );
+        const ticks = (max) => [-max, -max / 2, 0, max / 2, max];
+        const phaseAxes = createAxes(
+          "phase",
+          -latLimit,
+          latLimit,
+          -ellLimit,
+          ellLimit,
+          "Latitude (°N)",
+          "ℓ (rad/1000 km)",
+          ticks(latLimit),
+          ticks(ellLimit),
+        );
+        const phase = (d) => [d.Y / degree, d.ell * 1e6];
+        phaseAxes.line(rayPath.map(phase), black);
+        phaseAxes.line(historyFrames.map(phase), blue, 2);
+        if (params.R <= latLimit * degree)
+          for (const y of [-params.R, params.R]) phaseAxes.dot(y / degree, 0, red, 3.5);
+        phaseAxes.dot(...phase(ray), black, 5);
+        phaseAxes.dot(...phase(dns), blue, 3.5);
+        phaseAxes.end();
+      }
+      function showDiagnostics(dns) {
+        const lon = wrapLongitude(west + dns.X / degree);
+        $("drift").innerHTML = `<span>ΔE / E₀ = ${dns.drift.toExponential(2)}</span>
+      <span>Trajectory error = ${(dns.err / 1000).toFixed(1)} km</span>
+      <span>DNS centroid · ${latitudeLabel(+(dns.Y / degree).toFixed(2))}, ${longitudeLabel(+lon.toFixed(2))}</span>`;
+      }
+      for (let id of ["view", "ray", "dns", "turn"]) $(id).onchange = renderFrame;
+      window.onresize = renderFrame;
+      $("download").onclick = () => {
+        let rows = [
+          "days,seconds,x_dns_m,y_dns_m,ell_dns_rad_m,x_ray_m,y_ray_m,ell_ray_rad_m,error_m,E_m4_s2,relative_drift,width_x_dns_m,width_y_dns_m,width_x_rays_m,width_y_rays_m,c_m_s,beta_m_inv_s_inv,x0_m,y0_m,k0_rad_m,ell0_rad_m,sigma_x_m,sigma_y_m,Nx,Ny,dt_seconds,longitude_dns_degE,latitude_dns_degN,longitude_ray_degE,latitude_ray_degN",
+        ];
+        frames.forEach((dns, i) => {
+          const ray = rayPath[i];
+          rows.push(
+            [
+              dns.t / 86400,
+              dns.t,
+              dns.X,
+              dns.Y,
+              dns.ell,
+              ray.X,
+              ray.Y,
+              ray.ell,
+              dns.err,
+              dns.energy * (0.01 * params.c) ** 2,
+              dns.drift,
+              dns.wx,
+              dns.wy,
+              ray.wx,
+              ray.wy,
+              params.c,
+              params.beta,
+              params.x,
+              params.y,
+              params.k,
+              params.l,
+              params.sx,
+              params.sy,
+              params.n,
+              params.m,
+              params.dt,
+              wrapLongitude(west + dns.X / degree),
+              dns.Y / degree,
+              wrapLongitude(west + ray.X / degree),
+              ray.Y / degree,
+            ].join(","),
+          );
+        });
+        let link = document.createElement("a");
+        link.href = URL.createObjectURL(
+          new Blob([rows.join("\n")], {
+            type: "text/csv",
+          }),
+        );
+        link.download = "equatorial-waves.csv";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+      };
+      setMode(false);
+    </script>
+  </body>
+</html>
